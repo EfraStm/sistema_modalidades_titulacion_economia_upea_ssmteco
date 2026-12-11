@@ -99,6 +99,16 @@
               </button>
             </div>
           </div>
+          <button
+            v-if="listaOtrasTitulaciones.length"
+            class="kardex-btn-ghost shrink-0"
+            type="button"
+            title="Ir al módulo de la modalidad más reciente"
+            @click="irAModalidad"
+          >
+            <AppIcon name="graduation" :size="16" />
+            Ir a la modalidad
+          </button>
         </div>
       </div>
 
@@ -332,6 +342,18 @@ const abrirModalidad = (titulacion) => {
     name: nombreRuta,
     query: { identificador: titulacion.ci || titulacion.registro_universitario },
   });
+};
+
+/**
+ * Abre el módulo de la modalidad de la solicitud más reciente.
+ *
+ * La alerta lista estudiantes con distintas modalidades; este botón lleva al
+ * flujo de la primera solicitud (la más reciente) y los chips permiten elegir
+ * a otro estudiante en concreto.
+ */
+const irAModalidad = () => {
+  const titulacion = listaOtrasTitulaciones.value[0];
+  if (titulacion) abrirModalidad(titulacion);
 };
 
 /** Muestra la alerta visual cuando hay postulantes en espera. */
