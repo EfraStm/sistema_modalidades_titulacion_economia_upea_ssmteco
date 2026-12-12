@@ -596,7 +596,23 @@ class TramiteService extends BasePaginadoService
         // título y los documentos ya verificados): solo se registra la decisión.
         if (! $rechaza) {
             $modulos = $hitos['modulos'] ?? [];
+            $tituloAnterior = trim((string) ($modulos[$modulo]['titulo'] ?? ''));
+            $tituloNuevo = trim((string) ($datos['titulo'] ?? ''));
+
             $modulos[$modulo] = array_replace($modulos[$modulo] ?? [], $datos);
+
+            // Si KARDEX corrige el título del perfil y el tema aprobado todavía
+            // reproducía el título anterior, se mantiene sincronizado para que
+            // el cambio se refleje en el módulo de aprobación del tema.
+            $temaAprobado = trim((string) ($modulos['aprobacion_tema']['tema_investigacion'] ?? ''));
+            if (in_array($modulo, FlujoTitulacionModalidad::perfiles(), true)
+                && $tituloAnterior !== ''
+                && $tituloNuevo !== ''
+                && $tituloNuevo !== $tituloAnterior
+                && $temaAprobado === $tituloAnterior) {
+                $modulos['aprobacion_tema']['tema_investigacion'] = $tituloNuevo;
+            }
+
             $hitos['modulos'] = $modulos;
             $soloHitos['hitos'] = $hitos;
         }

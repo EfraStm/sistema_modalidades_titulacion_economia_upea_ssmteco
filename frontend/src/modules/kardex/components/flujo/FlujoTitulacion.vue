@@ -275,12 +275,15 @@ async function guardar(moduloId, datos, archivos = {}) {
       return;
     }
     const defensaPasoIntermedio = moduloId === 'defensa' && Number(datos.paso ?? 3) < 3;
+    const defensaFechaGuardada = defensaPasoIntermedio && Boolean(datos.fecha_defensa);
     const defensaFinalizada = moduloId === 'defensa' && !defensaPasoIntermedio && !defensaReprobada(datos);
     toastStore.success(
       defensaPasoIntermedio
-        ? Number(datos.paso) === 2
-          ? 'Empastados y CD registrados.'
-          : 'Resolución HCC registrada.'
+        ? defensaFechaGuardada
+          ? 'Fecha de defensa actualizada. El módulo permanece abierto para registrar la nota final.'
+          : Number(datos.paso) === 2
+            ? 'Empastados y CD registrados.'
+            : 'Resolución HCC registrada.'
         : defensaFinalizada
           ? `¡Felicidades! Usted concluyó con satisfacción la titulación en la modalidad ${config.value?.nombre || 'de titulación'}.`
         : moduloId === 'aprobacion_tema' && Number(datos.paso) === 2

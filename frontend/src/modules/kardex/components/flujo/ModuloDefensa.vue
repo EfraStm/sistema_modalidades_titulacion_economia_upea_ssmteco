@@ -374,10 +374,21 @@
           Al guardar y finalizar, el proceso de titulación del postulante quedará concluido.
         </p>
 
-        <div class="flex justify-end">
+        <div class="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            class="btn-ghost px-5"
+            :disabled="cargando || (!form.fecha_defensa && !props.datos?.fecha_defensa)"
+            title="Guarda la fecha de defensa y mantiene el módulo abierto para registrar la nota final"
+            @click="guardarFechaDefensa"
+          >
+            <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
+            <AppIcon v-else name="calendar" :size="18" />
+            <span class="uppercase tracking-wide">Guardar fecha de defensa</span>
+          </button>
           <button type="submit" class="btn-warm px-6" :disabled="cargando || (hayReprobada && !confirmoReprobado)">
             <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="save" :size="18" />
+            <AppIcon v-else name="check" :size="18" />
             <span class="uppercase tracking-wide">Guardar y finalizar</span>
           </button>
         </div>
@@ -547,7 +558,7 @@ watch(
   { immediate: true },
 );
 
-function obtenerDatos() {
+function obtenerDatos(soloFechaDefensa = false) {
   const base = {
     numero_resolucion: prefijarNumeroResolucion(numeroResolucion.value),
     fecha_resolucion: fechaResolucion.value,
@@ -556,6 +567,16 @@ function obtenerDatos() {
 
   if (props.datos?.resolucion_defensa) {
     base.resolucion_defensa = props.datos.resolucion_defensa;
+  }
+
+  // Guardado parcial desde el paso 3: registra la fecha de defensa sin
+  // finalizar el trámite (el módulo permanece abierto para la nota final).
+  if (soloFechaDefensa) {
+    return {
+      ...base,
+      fecha_defensa: form.fecha_defensa || props.datos?.fecha_defensa || '',
+      paso: 2,
+    };
   }
 
   if (paso.value === '1') {
@@ -613,5 +634,30 @@ function guardarPasoActual() {
   confirmoReprobado.value = false;
   emit('guardar', datos, obtenerArchivos());
   if (paso.value === '2') paso.value = '3';
+}
+
+/**
+ * Guarda la fecha de defensa sin finalizar el trámite.
+ *
+ * Permite corregir/registrar la fecha y que el módulo siga abierto para cargar
+ * luego la nota final. Se envía como paso 2 porque el backend solo cierra el
+ * flujo cuando recibe el paso 3 completo con la nota.
+ */
+function guardarFechaDefensa() {
+  const datos = obtenerDatos(true);
+  if (!datos.fecha_defensa) {
+    errores.value = ['Seleccione la fecha de la defensa.'];
+    return;
+  }
+
+  const res = validarModulo('defensa', datos);
+  if (!res.ok) {
+    errores.value = res.errores;
+    return;
+  }
+
+  errores.value = [];
+  advertencias.value = [];
+  emit('guardar', datos, obtenerArchivos());
 }
 </script>

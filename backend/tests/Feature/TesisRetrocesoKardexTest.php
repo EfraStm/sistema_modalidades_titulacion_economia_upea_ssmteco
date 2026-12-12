@@ -133,6 +133,56 @@ class TesisRetrocesoKardexTest extends TestCase
         );
     }
 
+    public function test_corregir_el_titulo_del_perfil_actualiza_el_tema_aprobado(): void
+    {
+        $docente = Docente::create([
+            'ci' => fake()->unique()->numerify('#######'),
+            'nombre' => 'Luis',
+            'apellidos' => 'Gomez',
+            'email' => 'luis@example.test',
+        ]);
+        $tramite = $this->crearTramiteTesis('tema_aprobado', [
+            'perfil_aprobado' => '2026-01-10',
+            'tema_aprobado' => '2026-02-10',
+            'modulos' => [
+                'perfil_tesis' => [
+                    'titulo' => 'Tema original de la tesis',
+                    'titulo_actualizado' => '2026-01-10',
+                ],
+                'aprobacion_tema' => [
+                    'numero_resolucion' => 'HCC-0102/2026',
+                    'fecha_resolucion' => '2026-02-05',
+                    'tema_investigacion' => 'Tema original de la tesis',
+                    'tutor_id' => $docente->id_docente,
+                ],
+            ],
+        ]);
+
+        $documentos = [];
+        foreach (array_keys(config('tesis.tipos_documento')) as $tipo) {
+            $documentos[$tipo] = [
+                'marcado' => true,
+                'archivo' => ['nombre' => "{$tipo}.pdf", 'tamanio' => 100],
+            ];
+        }
+
+        $this->actingAs(User::factory()->role(Roles::KARDEX)->create())
+            ->postJson("/api/tramites/{$tramite->id_tramite}/flujo/perfil_tesis", [
+                'datos' => [
+                    'titulo' => 'Tema corregido de la tesis',
+                    'documentos' => $documentos,
+                    'observaciones' => 'Corrección ortográfica.',
+                ],
+            ])
+            ->assertCreated();
+
+        $tramite->refresh();
+
+        $this->assertSame('tema_aprobado', $tramite->estado_actual);
+        $this->assertSame('Tema corregido de la tesis', $tramite->hitos['modulos']['perfil_tesis']['titulo']);
+        $this->assertSame('Tema corregido de la tesis', $tramite->hitos['modulos']['aprobacion_tema']['tema_investigacion']);
+    }
+
     public function test_kardex_puede_guardar_datos_de_un_modulo_sin_avanzar_el_flujo(): void
     {
         $docente = Docente::create([

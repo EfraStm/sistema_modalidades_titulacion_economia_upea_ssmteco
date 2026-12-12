@@ -445,6 +445,22 @@ const form = reactive({
   titulo_perfil: '',
 });
 
+// Firma de los datos del servidor ya aplicados al formulario. La vista se
+// auto-refresca y reemplaza `datos`; comparar la firma evita borrar los
+// cambios que KARDEX está escribiendo (tema, resoluciones, tutor...).
+const datosServidorAplicados = ref(null);
+const firmaDatosServidor = computed(() => JSON.stringify({
+  numero_resolucion: props.datos?.numero_resolucion || '',
+  fecha_resolucion: props.datos?.fecha_resolucion || '',
+  numero_resolucion_tutor: props.datos?.numero_resolucion_tutor || '',
+  fecha_resolucion_tutor: props.datos?.fecha_resolucion_tutor || '',
+  nota_suficiencia_tutor_numero: props.datos?.nota_suficiencia_tutor_numero ?? '',
+  fecha_nota_suficiencia: props.datos?.fecha_nota_suficiencia || '',
+  tema_investigacion: props.datos?.tema_investigacion || '',
+  tutor_id: props.datos?.tutor_id || '',
+  perfil_aprobado: Boolean(props.datos?.perfil_aprobado),
+}));
+
 function normalizarNumeroResolucion() {
   form.numero_resolucion = prefijarNumeroResolucion(form.numero_resolucion);
 }
@@ -594,29 +610,52 @@ function guardar(etapa = 'designacion') {
   emit('guardar', datos, archivos);
 }
 
+// Último título del perfil aplicado al formulario. Permite reflejar una
+// corrección de KARDEX en el tema cuando este aún reproduce el título anterior.
+const ultimoTituloPerfil = ref('');
+
 watch(
   () => props.tituloPerfil,
   (titulo) => {
     const limpio = String(titulo || '').trim();
+    const anterior = ultimoTituloPerfil.value;
     form.titulo_perfil = limpio;
-    if (limpio && !form.tema_investigacion.trim()) {
+
+    const tema = form.tema_investigacion.trim();
+    if (limpio && (!tema || tema === anterior)) {
       form.tema_investigacion = limpio;
     }
+    ultimoTituloPerfil.value = limpio;
   },
   { immediate: true },
 );
 
+// Al consultar otro trámite se vuelve a hidratar desde el servidor para no
+// arrastrar los valores del postulante anterior.
 watch(
-  () => [props.editando, props.datos, props.tramite?.estado_actual],
+  () => props.tramite?.id_tramite,
+  () => {
+    datosServidorAplicados.value = null;
+  },
+);
+
+watch(
+  [() => props.editando, firmaDatosServidor, () => props.tramite?.estado_actual],
   () => {
     if (props.datos) {
+      const firma = firmaDatosServidor.value;
+      if (firma === datosServidorAplicados.value) return;
+      datosServidorAplicados.value = firma;
+
       form.numero_resolucion = props.datos.numero_resolucion || '';
       form.fecha_resolucion = props.datos.fecha_resolucion || '';
       form.numero_resolucion_tutor = props.datos.numero_resolucion_tutor || '';
       form.fecha_resolucion_tutor = props.datos.fecha_resolucion_tutor || '';
       form.nota_suficiencia_tutor_numero = props.datos.nota_suficiencia_tutor_numero ?? '';
       form.fecha_nota_suficiencia = props.datos.fecha_nota_suficiencia || '';
-      form.tema_investigacion = props.datos.tema_investigacion || '';
+      form.tema_investigacion = props.datos.tema_investigacion
+        || String(props.tituloPerfil || '').trim()
+        || '';
       form.tutor_id = props.datos.tutor_id || '';
       form.perfil_aprobado = Boolean(props.datos.perfil_aprobado);
     } else if (debeAprobarPerfil.value) {

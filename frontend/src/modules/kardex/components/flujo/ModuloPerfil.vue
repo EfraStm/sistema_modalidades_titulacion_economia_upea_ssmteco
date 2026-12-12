@@ -354,9 +354,11 @@ const kardexStore = useKardexStore();
 
 const errores = ref([]);
 
-// Último título del estudiante copiado al formulario (para no pisar las
-// correcciones de KARDEX cuando el estudiante no cambia el suyo).
-const ultimoTituloEstudiante = ref(null);
+// Últimos valores del servidor aplicados al formulario. La vista se
+// auto-refresca cada 15 s y reemplaza `tramite`/`datos`; comparar contra este
+// registro permite sincronizar cambios reales sin borrar lo que KARDEX está
+// escribiendo (título corregido, observaciones, documentos marcados).
+const servidorAplicado = ref({ titulo: null, observaciones: null, documentos: {} });
 
 // Título con el que se verificó la unicidad por última vez; si el formulario
 // se desvía de él, la verificación debe repetirse antes de remitir.
@@ -476,21 +478,42 @@ function rutaArchivo(tipo) {
 
 
 function hidratarFormulario() {
-  const titulo = props.datos?.titulo || tituloPresentado.value || '';
-  if (titulo) {
-    ultimoTituloEstudiante.value = tituloPresentado.value || titulo;
-    form.titulo = titulo;
-  }
-  form.observaciones = props.datos?.observaciones || '';
-
+  const tituloEstudiante = tituloPresentado.value || '';
+  const titulo = props.datos?.titulo || tituloEstudiante;
+  const observaciones = props.datos?.observaciones || '';
   const documentos = documentosDelTramite.value;
+  const aplicado = servidorAplicado.value;
+
+  // Solo se copia al formulario cuando el valor del servidor cambia: el
+  // auto-refresco no debe pisar las correcciones en curso de KARDEX.
+  if (titulo && titulo !== aplicado.titulo) {
+    form.titulo = titulo;
+    aplicado.titulo = titulo;
+  }
+  if (observaciones !== aplicado.observaciones) {
+    form.observaciones = observaciones;
+    aplicado.observaciones = observaciones;
+  }
+
   for (const d of documentosPerfil.value) {
     if (!form.documentos[d.tipo]) {
       form.documentos[d.tipo] = { marcado: false, archivo: null };
     }
     const guardado = props.datos?.documentos?.[d.tipo];
-    form.documentos[d.tipo].marcado = Boolean(guardado?.marcado);
-    form.documentos[d.tipo].archivo = guardado?.archivo || documentos[d.tipo] || null;
+    const marcado = Boolean(guardado?.marcado);
+    const archivo = guardado?.archivo || documentos[d.tipo] || null;
+    const firmaArchivo = archivo ? `${archivo.ruta || ''}|${nombreArchivo(archivo)}` : null;
+    const aplicadoDoc = aplicado.documentos[d.tipo] || { marcado: undefined, archivo: undefined };
+
+    if (marcado !== aplicadoDoc.marcado) {
+      form.documentos[d.tipo].marcado = marcado;
+      aplicadoDoc.marcado = marcado;
+    }
+    if (firmaArchivo !== aplicadoDoc.archivo) {
+      form.documentos[d.tipo].archivo = archivo;
+      aplicadoDoc.archivo = firmaArchivo;
+    }
+    aplicado.documentos[d.tipo] = aplicadoDoc;
   }
 }
 
@@ -501,6 +524,17 @@ watch(
     hidratarFormulario();
   },
   { immediate: true, deep: true },
+);
+
+// Al consultar otro trámite se parte de cero: los valores y marcas del
+// postulante anterior no deben arrastrarse al nuevo formulario.
+watch(
+  () => props.tramite?.id_tramite,
+  () => {
+    servidorAplicado.value = { titulo: null, observaciones: null, documentos: {} };
+    form.documentos = {};
+    hidratarFormulario();
+  },
 );
 
 watch(
