@@ -59,7 +59,7 @@
     </div>
 
     <!-- Pasos del flujo -->
-    <div class="grid lg:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 gap-4">
       <template v-for="(m, i) in modulos" :key="m.id">
         <ModuloPerfil
           v-if="m.id === config?.moduloPerfil"

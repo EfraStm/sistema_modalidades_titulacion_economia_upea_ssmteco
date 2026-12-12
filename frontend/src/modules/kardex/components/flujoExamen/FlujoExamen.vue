@@ -110,7 +110,7 @@
     </div>
 
     <!-- 7 módulos del flujo, cada uno bloqueado hasta cerrar el anterior -->
-    <div ref="contenedorModulos" class="grid lg:grid-cols-2 gap-4">
+    <div ref="contenedorModulos" class="grid grid-cols-1 gap-4">
       <template v-for="(m, i) in modulos" :key="m.id">
         <div :id="`modulo-${m.id}`">
         <ModuloIntentosExamen

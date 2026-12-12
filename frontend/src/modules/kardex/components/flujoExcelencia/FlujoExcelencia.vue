@@ -53,7 +53,7 @@
     </div>
 
     <!-- Módulos del flujo; el reporte se muestra aparte -->
-    <div class="grid lg:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 gap-4">
       <template v-for="(m, i) in modulosFlujo" :key="m.id">
         <ModuloInicioTramite
           v-if="m.id === 'inicio_tramite'"
