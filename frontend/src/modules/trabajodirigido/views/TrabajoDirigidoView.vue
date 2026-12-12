@@ -153,6 +153,9 @@
       <!-- CON TRABAJO DIRIGIDO ACTIVO: seguimiento del flujo -->
       <!-- ============================================================== -->
       <div v-else class="space-y-6">
+        <!-- Avisos del trámite (siguiente paso, documentos, plazos), actualizados automáticamente -->
+        <AvisosEstudiante :tramite="tramite" />
+
         <!-- Cabecera: estado y avance por fase -->
         <div class="card p-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -531,6 +534,7 @@ import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import UiModal from '@/ui/UiModal.vue';
 import TrabajoDirigidoActualizacionesKardex from '../components/TrabajoDirigidoActualizacionesKardex.vue';
+import AvisosEstudiante from '@/modules/estudiantes/components/AvisosEstudiante.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useTrabajoDirigidoStore } from '../stores/trabajodirigido';
 import {

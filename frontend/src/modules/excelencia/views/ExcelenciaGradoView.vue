@@ -141,6 +141,7 @@
     <!-- CON SOLICITUD ACTIVA: seguimiento del flujo -->
     <!-- ============================================================== -->
     <div v-else class="space-y-6">
+      <AvisosEstudiante :tramite="tramite" />
       <SeguimientoExcelencia :tramite="tramite" />
       <ExcelenciaActualizacionesKardex :tramite="tramite" />
     </div>
@@ -148,14 +149,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { useTramitesStore } from '@/modules/tramites';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { formatoEstado, useTramitesStore } from '@/modules/tramites';
 import { useEstudianteStore } from '@/modules/estudiantes';
 import { useToastStore } from '@/core/stores/toast';
 import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import SeguimientoExcelencia from '../components/SeguimientoExcelencia.vue';
+import AvisosEstudiante from '@/modules/estudiantes/components/AvisosEstudiante.vue';
 import ExcelenciaActualizacionesKardex from '../components/ExcelenciaActualizacionesKardex.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExcelenciaStore } from '../stores/excelencia';
@@ -216,6 +218,51 @@ const ICONOS_DOCUMENTO = {
     record_academico: 'book',
 };
 
+// Seguimiento en vivo: mientras la solicitud sigue activa, el trámite se
+// re-consulta en segundo plano para que el estudiante vea el "siguiente paso"
+// actualizado en cuanto KARDEX registra un avance, sin recargar la página.
+const INTERVALO_SEGUIMIENTO = 30000;
+let temporizadorSeguimiento = null;
+let sincronizando = false;
+let ultimoEstadoVisto = null;
+
+async function sincronizarTramite() {
+    if (sincronizando || document.visibilityState === 'hidden') return;
+    sincronizando = true;
+    try {
+        await tramitesStore.cargarTramiteActivo(true);
+        const estado = tramite.value?.estado_actual || null;
+        if (estado && ultimoEstadoVisto && estado !== ultimoEstadoVisto) {
+            toastStore.info(`KARDEX actualizó tu Excelencia Académica: ${formatoEstado(estado)}.`);
+        }
+        ultimoEstadoVisto = estado;
+        if (!excelenciaActiva.value) detenerSeguimiento();
+    } finally {
+        sincronizando = false;
+    }
+}
+
+function alVolverPestana() {
+    if (document.visibilityState === 'visible') sincronizarTramite();
+}
+
+function iniciarSeguimiento() {
+    if (temporizadorSeguimiento) return;
+    temporizadorSeguimiento = setInterval(sincronizarTramite, INTERVALO_SEGUIMIENTO);
+    document.addEventListener('visibilitychange', alVolverPestana);
+}
+
+function detenerSeguimiento() {
+    if (temporizadorSeguimiento) clearInterval(temporizadorSeguimiento);
+    temporizadorSeguimiento = null;
+    document.removeEventListener('visibilitychange', alVolverPestana);
+}
+
+watch(excelenciaActiva, (activa) => {
+    if (activa) iniciarSeguimiento();
+    else detenerSeguimiento();
+});
+
 /**
  * Detalle legible de un fallo HTTP para los toasts de error: la primera
  * validación que reportó el backend, su mensaje, o un aviso de conexión.
@@ -272,5 +319,12 @@ onMounted(async () => {
     } finally {
         cargando.value = false;
     }
+
+    ultimoEstadoVisto = tramite.value?.estado_actual || null;
+    if (excelenciaActiva.value) iniciarSeguimiento();
+});
+
+onUnmounted(() => {
+    detenerSeguimiento();
 });
 </script>

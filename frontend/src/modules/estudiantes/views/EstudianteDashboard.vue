@@ -101,6 +101,12 @@
       </div>
 
       <div v-else class="space-y-6">
+        <!-- Avisos del trámite activo (siguiente paso, documentos, plazos), actualizados en segundo plano -->
+        <AvisosEstudiante
+          v-if="tramitesStore.tramiteActivo && !tramiteTerminado"
+          :tramite="tramitesStore.tramiteActivo"
+        />
+
         <ModalidadEnCursoBanner
           v-if="tramitesStore.tramiteActivo && esExamenActivo"
           titulo="Examen de Grado"
@@ -272,6 +278,7 @@ import { useTrabajoDirigidoStore } from '@/modules/trabajodirigido';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useEstudianteStore } from '../stores/estudiante';
 import ModalidadEnCursoBanner from '../components/ModalidadEnCursoBanner.vue';
+import AvisosEstudiante from '../components/AvisosEstudiante.vue';
 import { esFlujoExamen } from '@/modules/examen/utils/flujoExamen';
 import { esFlujoExcelencia } from '@/modules/excelencia/utils/flujoExcelencia';
 import { AppShell } from '@/modules/layout';
@@ -349,11 +356,11 @@ const esExamenActivo = computed(() => esFlujoExamen(tramitesStore.tramiteActivo)
 // true si el trámite activo es de la modalidad Excelencia Académica.
 const esExcelenciaActivo = computed(() => esFlujoExcelencia(tramitesStore.tramiteActivo));
 
-// Seguimiento en vivo del Examen de Grado: mientras el portal esté abierto con
-// esta modalidad, el trámite activo se refresca en segundo plano (silencioso,
-// sin indicador de carga) para que los módulos que va registrando Kardex se
-// reflejen al instante en las tarjetas del estudiante, sin recargar la página.
-const INTERVALO_REFRESCO_MS = 60000;
+// Seguimiento en vivo: mientras el portal esté abierto con un trámite activo,
+// este se refresca en segundo plano (silencioso, sin indicador de carga) para
+// que los avances que va registrando Kardex se reflejen al instante en el
+// "Siguiente paso" y en las tarjetas del estudiante, sin recargar la página.
+const INTERVALO_REFRESCO_MS = 30000;
 let timerRefresco = null;
 let refrescando = false;
 
@@ -374,9 +381,12 @@ function alVolverPestana() {
     }
 }
 
-// Seguimiento en vivo: los módulos que va registrando Kardex (Examen de Grado y
-// Excelencia Académica) se reflejan al instante en las tarjetas del estudiante.
-const refrescoEnVivo = computed(() => esExamenActivo.value || esExcelenciaActivo.value);
+// Seguimiento en vivo: mientras haya un trámite activo, el portal re-consulta
+// su estado para reflejar al instante los módulos que va registrando Kardex en
+// cualquiera de las modalidades (incluido el "Siguiente paso").
+const refrescoEnVivo = computed(
+    () => Boolean(tramitesStore.tramiteActivo) && !tramiteTerminado.value,
+);
 
 watch(refrescoEnVivo, (activo) => {
     clearInterval(timerRefresco);

@@ -28,6 +28,7 @@
 
     <!-- Con solicitud activa: el seguimiento propio de la modalidad -->
     <div v-else-if="examenEnCurso" class="space-y-6">
+      <AvisosEstudiante :tramite="tramite" />
       <SeguimientoExamenGrado :tramite="tramite" />
       <ExamenActualizacionesKardex :tramite="tramite" />
       <router-link to="/estudiante" class="inline-flex items-center gap-2 text-sm font-semibold text-orange-300 hover:text-orange-200">
@@ -158,15 +159,16 @@
 //     los intentos y registra el resto del flujo por tarjetas.
 //   - Con solicitud activa: se reutiliza el seguimiento del portal del
 //     estudiante (avance, intentos y última actualización).
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { ESTADOS_TERMINALES, useTramitesStore } from '@/modules/tramites';
+import { ESTADOS_TERMINALES, formatoEstado, useTramitesStore } from '@/modules/tramites';
 import { useEstudianteStore } from '@/modules/estudiantes';
 import { useToastStore } from '@/core/stores/toast';
 import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import SeguimientoExamenGrado from '@/modules/estudiantes/components/SeguimientoExamenGrado.vue';
+import AvisosEstudiante from '@/modules/estudiantes/components/AvisosEstudiante.vue';
 import ExamenActualizacionesKardex from '../components/ExamenActualizacionesKardex.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExamenStore } from '../stores/examen';
@@ -228,6 +230,51 @@ const puedeSolicitar = computed(
     && !sinIntentos.value,
 );
 
+// Seguimiento en vivo: mientras el examen está en curso, el trámite se
+// re-consulta en segundo plano para que el estudiante vea el "siguiente paso"
+// actualizado en cuanto KARDEX registra un avance, sin recargar la página.
+const INTERVALO_SEGUIMIENTO = 30000;
+let temporizadorSeguimiento = null;
+let sincronizando = false;
+let ultimoEstadoVisto = null;
+
+async function sincronizarTramite() {
+  if (sincronizando || document.visibilityState === 'hidden') return;
+  sincronizando = true;
+  try {
+    await tramitesStore.cargarTramiteActivo(true);
+    const estado = tramite.value?.estado_actual || null;
+    if (estado && ultimoEstadoVisto && estado !== ultimoEstadoVisto) {
+      toastStore.info(`KARDEX actualizó tu Examen de Grado: ${formatoEstado(estado)}.`);
+    }
+    ultimoEstadoVisto = estado;
+    if (!examenEnCurso.value) detenerSeguimiento();
+  } finally {
+    sincronizando = false;
+  }
+}
+
+function alVolverPestana() {
+  if (document.visibilityState === 'visible') sincronizarTramite();
+}
+
+function iniciarSeguimiento() {
+  if (temporizadorSeguimiento) return;
+  temporizadorSeguimiento = setInterval(sincronizarTramite, INTERVALO_SEGUIMIENTO);
+  document.addEventListener('visibilitychange', alVolverPestana);
+}
+
+function detenerSeguimiento() {
+  if (temporizadorSeguimiento) clearInterval(temporizadorSeguimiento);
+  temporizadorSeguimiento = null;
+  document.removeEventListener('visibilitychange', alVolverPestana);
+}
+
+watch(examenEnCurso, (activo) => {
+  if (activo) iniciarSeguimiento();
+  else detenerSeguimiento();
+});
+
 /** Detalle legible de un fallo HTTP para el toast de error. */
 function detalleDeError(error, defecto) {
   if (!error.response) {
@@ -270,5 +317,12 @@ onMounted(async () => {
   } finally {
     cargando.value = false;
   }
+
+  ultimoEstadoVisto = tramite.value?.estado_actual || null;
+  if (examenEnCurso.value) iniciarSeguimiento();
+});
+
+onUnmounted(() => {
+  detenerSeguimiento();
 });
 </script>
