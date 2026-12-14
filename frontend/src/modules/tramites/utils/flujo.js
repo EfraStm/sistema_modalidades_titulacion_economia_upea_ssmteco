@@ -18,9 +18,7 @@ export const FASES_FLUJO = [
   { id: 'consejo', label: 'HCC', icon: 'shield', estados: ['pendiente_concejo_universitario', 'perfil_aprobado', 'perfil_rechazado'] },
   { id: 'investigacion', label: 'Investigación', icon: 'book', estados: ['tutor_asignado', 'tema_aprobado', 'investigacion_en_desarrollo', 'documento_final_presentado'] },
   { id: 'revision', label: 'Tribunal Revisor', icon: 'eye', estados: ['comision_revisora', 'tribunal_asignado', 'suficiente', 'insuficiente'] },
-  { id: 'defensa', label: 'Defensa', icon: 'award', estados: ['solicitud_fecha_defensa', 'defensa_programada', 'defensa_en_curso', 'defensa_aprobada', 'correcciones_90_dias', 'aprobado', 'reprobado'] },
-  { id: 'publicacion', label: 'Publicación', icon: 'graduation', estados: ['publicado'] },
-  { id: 'reporte', label: 'Reporte', icon: 'bar-chart', estados: ['titulado'] },
+  { id: 'defensa', label: 'Defensa', icon: 'award', estados: ['solicitud_fecha_defensa', 'defensa_programada', 'defensa_en_curso', 'defensa_aprobada', 'correcciones_90_dias', 'titulado', 'aprobado', 'reprobado'] },
 ];
 
 // Estados desde los que el estudiante puede solicitar (o re-solicitar) su fecha
@@ -42,21 +40,21 @@ export function crearDescripciones(titulo, perfil) {
   return {
     solicitud_presentada: 'Tu solicitud fue presentada. Espera la verificación de la documentación.',
     pendiente_concejo_universitario: 'Tu solicitud fue remitida al HCC y está pendiente de evaluación.',
-    perfil_aprobado: `El HCC aprobó tu ${perfil}. Se asignará un tutor.`,
-    perfil_rechazado: 'El HCC observó/rechazó tu perfil. Corrígelo y reenvíalo.',
+    perfil_aprobado: `Tu ${perfil} fue aprobado. Se asignará un tutor.`,
+    perfil_rechazado: 'Tu perfil fue observado. Corrígelo y reenvíalo.',
     tutor_asignado: 'Se te asignó un tutor. Tu investigación está por comenzar.',
-    tema_aprobado: 'El HCC aprobó tu tema y se te asignó un tutor. Continúa con el desarrollo de tu investigación.',
+    tema_aprobado: 'Tu tema y tu tutor quedaron registrados. Sigue la designación del tribunal revisor.',
     investigacion_en_desarrollo: 'Periodo de investigación y desarrollo del documento final dentro del plazo establecido.',
     documento_final_presentado: 'Presentaste el documento final. Pasa a la revisión del Tribunal Revisor.',
-    comision_revisora: 'El Tribunal Revisor está evaluando tu documento final.',
+    comision_revisora: 'Tu documento final está en evaluación por el tribunal revisor.',
     tribunal_asignado: 'Se designó el tribunal revisor que evaluará tu documento final.',
     suficiente: `Tu ${titulo} fue aprobada por el Tribunal Revisor. Solicita tu fecha de defensa.`,
     insuficiente: 'El Tribunal Revisor calificó tu documento como insuficiente. Revisa tu trabajo, corrige las observaciones y vuelve a presentarlo.',
-    solicitud_fecha_defensa: `Tu ${titulo} fue aprobada por el Tribunal Revisor. Solicita tu fecha de defensa; Kardex la programará.`,
+    solicitud_fecha_defensa: `Tu ${titulo} fue aprobada por el Tribunal Revisor. Falta la programación de tu defensa.`,
     defensa_programada: 'Tu fecha de defensa está programada. Prepárate para la sustentación.',
     defensa_en_curso: 'Tu defensa está en curso. La Comisión evaluará el resultado.',
     defensa_aprobada: `¡Excelente! Aprobaste tu defensa de ${titulo} con éxito.`,
-    publicado: 'Tu trabajo de investigación fue publicado. Kardex generará el reporte final.',
+    publicado: 'Tu trabajo de investigación fue publicado. Falta el reporte final de titulación.',
     correcciones_90_dias: 'Tu defensa no fue aprobada en esta oportunidad. Cuentas con 90 días para corregir y volver a solicitar una fecha de defensa.',
     aprobado: `¡Felicitaciones! Tu ${titulo} de grado fue aprobada.`,
     titulado: '¡Felicidades! Tu trámite de titulación concluyó: estás titulado.',
@@ -135,12 +133,13 @@ export function reoptarInfo(tramite, cfg = {}) {
  * Devuelve la fase a la que pertenece un estado del flujo.
  *
  * @param {string} estado Nombre interno del estado.
+ * @param {Array} [fases=FASES_FLUJO] Fases de la modalidad.
  * @returns {{id:string,label:string,icon:string,index:number}}
  */
-export function faseDe(estado) {
-  const index = FASES_FLUJO.findIndex((f) => f.estados.includes(estado));
+export function faseDe(estado, fases = FASES_FLUJO) {
+  const index = fases.findIndex((f) => f.estados.includes(estado));
   if (index === -1) return { id: '', label: '', icon: 'clock', index: -1 };
-  const { id, label, icon } = FASES_FLUJO[index];
+  const { id, label, icon } = fases[index];
   return { id, label, icon, index };
 }
 

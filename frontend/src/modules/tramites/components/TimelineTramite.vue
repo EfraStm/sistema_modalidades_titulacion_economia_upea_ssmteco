@@ -56,7 +56,7 @@
           </p>
 
           <div v-if="paso.historial" class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400 mt-2">
-            <span v-if="paso.historial.responsable" class="inline-flex items-center gap-1">
+            <span v-if="mostrarResponsable && paso.historial.responsable" class="inline-flex items-center gap-1">
               <AppIcon name="user" :size="12" />
               {{ paso.historial.responsable.nombres }} {{ paso.historial.responsable.apellidos }}
               ({{ rolLabel(paso.historial.responsable.rol) }})
@@ -147,6 +147,7 @@ import ProgressBar from '@/ui/ProgressBar.vue';
 const props = defineProps({
   tramite: { type: Object, required: true },
   title: { type: String, default: 'Seguimiento de mi Titulación' },
+  mostrarResponsable: { type: Boolean, default: true },
   asignarTutorEnFlujo: { type: Boolean, default: false },
   docentes: { type: Array, default: () => [] },
   asignandoTutor: { type: Boolean, default: false },

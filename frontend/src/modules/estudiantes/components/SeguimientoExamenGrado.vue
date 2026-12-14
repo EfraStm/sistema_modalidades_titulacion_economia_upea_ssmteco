@@ -194,11 +194,6 @@
             <p class="text-sm font-bold text-white">{{ formatoEstado(ultimaActualizacion.nombre_estado) }}</p>
             <p class="mt-0.5 text-xs text-slate-400">
               <span v-if="ultimaActualizacion.created_at">{{ fechaHora(ultimaActualizacion.created_at) }}</span>
-              <template v-if="ultimaActualizacion.responsable">
-                <span v-if="ultimaActualizacion.created_at"> · </span>
-                {{ ultimaActualizacion.responsable.nombres }} {{ ultimaActualizacion.responsable.apellidos }}
-                ({{ rolLabel(ultimaActualizacion.responsable.rol) }})
-              </template>
             </p>
           </div>
         </div>
@@ -229,7 +224,6 @@
 // volver a solicitar otra modalidad de titulación.
 import { computed } from 'vue';
 import { formatoEstado, statusGlobal, toneEstado } from '@/modules/tramites';
-import { rolLabel } from '@/core/roles';
 import {
   MAXIMO_INTENTOS,
   historialExamen,

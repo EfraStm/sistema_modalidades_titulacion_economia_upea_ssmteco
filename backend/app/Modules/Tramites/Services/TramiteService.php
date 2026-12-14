@@ -999,7 +999,8 @@ class TramiteService extends BasePaginadoService
                     if (! $val($miembro['nombre'] ?? null)) {
                         $errores[] = 'Complete el nombre del '.ucfirst($rol).'.';
                     }
-                    if (empty($miembro['nota_suficiencia_entregada'])) {
+                    // El paso 2 registra solo la designación; las notas se confirman en el paso 3.
+                    if ($paso !== 2 && empty($miembro['nota_suficiencia_entregada'])) {
                         $errores[] = 'Confirme que el '.ucfirst($rol).' entregó su Nota de Suficiencia.';
                     }
                 }

@@ -28,7 +28,6 @@
 
     <!-- Con solicitud activa: el seguimiento propio de la modalidad -->
     <div v-else-if="examenEnCurso" class="space-y-6">
-      <AvisosEstudiante :tramite="tramite" />
       <SeguimientoExamenGrado :tramite="tramite" />
       <ExamenActualizacionesKardex :tramite="tramite" />
       <router-link to="/estudiante" class="inline-flex items-center gap-2 text-sm font-semibold text-orange-300 hover:text-orange-200">
@@ -168,7 +167,6 @@ import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import SeguimientoExamenGrado from '@/modules/estudiantes/components/SeguimientoExamenGrado.vue';
-import AvisosEstudiante from '@/modules/estudiantes/components/AvisosEstudiante.vue';
 import ExamenActualizacionesKardex from '../components/ExamenActualizacionesKardex.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExamenStore } from '../stores/examen';

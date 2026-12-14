@@ -101,12 +101,6 @@
       </div>
 
       <div v-else class="space-y-6">
-        <!-- Avisos del trámite activo (siguiente paso, documentos, plazos), actualizados en segundo plano -->
-        <AvisosEstudiante
-          v-if="tramitesStore.tramiteActivo && !tramiteTerminado"
-          :tramite="tramitesStore.tramiteActivo"
-        />
-
         <ModalidadEnCursoBanner
           v-if="tramitesStore.tramiteActivo && esExamenActivo"
           titulo="Examen de Grado"
@@ -142,9 +136,31 @@
         <div v-else-if="tramitesStore.tramiteActivo" class="card overflow-hidden">
           <div class="h-2 bg-orange"></div>
           <div class="p-6 sm:p-8">
-            <TimelineTramite :tramite="tramitesStore.tramiteActivo" title="Seguimiento de mi Titulación" />
+            <TimelineTramite :tramite="tramitesStore.tramiteActivo" title="Seguimiento de mi Titulación" :mostrar-responsable="false" />
           </div>
         </div>
+
+        <!-- Flujo seguido por Kardex de la modalidad activa, con los avisos
+             del estudiante integrados debajo de cada acción -->
+        <TesisActualizacionesKardex
+          v-if="tramitesStore.tramiteActivo && esTesisActivo"
+          :tramite="tramitesStore.tramiteActivo"
+        />
+
+        <TrabajoDirigidoActualizacionesKardex
+          v-else-if="tramitesStore.tramiteActivo && esTrabajoDirigidoActivo"
+          :tramite="tramitesStore.tramiteActivo"
+        />
+
+        <ExamenActualizacionesKardex
+          v-else-if="tramitesStore.tramiteActivo && esExamenActivo"
+          :tramite="tramitesStore.tramiteActivo"
+        />
+
+        <ExcelenciaActualizacionesKardex
+          v-else-if="tramitesStore.tramiteActivo && esExcelenciaActivo"
+          :tramite="tramitesStore.tramiteActivo"
+        />
 
         <div v-if="tramiteAprobado" class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 flex items-start gap-3 text-emerald-300">
           <AppIcon name="award" :size="24" class="mt-0.5 shrink-0" />
@@ -278,7 +294,10 @@ import { useTrabajoDirigidoStore } from '@/modules/trabajodirigido';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useEstudianteStore } from '../stores/estudiante';
 import ModalidadEnCursoBanner from '../components/ModalidadEnCursoBanner.vue';
-import AvisosEstudiante from '../components/AvisosEstudiante.vue';
+import TesisActualizacionesKardex from '@/modules/tesis/components/TesisActualizacionesKardex.vue';
+import TrabajoDirigidoActualizacionesKardex from '@/modules/trabajodirigido/components/TrabajoDirigidoActualizacionesKardex.vue';
+import ExamenActualizacionesKardex from '@/modules/examen/components/ExamenActualizacionesKardex.vue';
+import ExcelenciaActualizacionesKardex from '@/modules/excelencia/components/ExcelenciaActualizacionesKardex.vue';
 import { esFlujoExamen } from '@/modules/examen/utils/flujoExamen';
 import { esFlujoExcelencia } from '@/modules/excelencia/utils/flujoExcelencia';
 import { AppShell } from '@/modules/layout';

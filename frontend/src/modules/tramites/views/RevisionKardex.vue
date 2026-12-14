@@ -44,107 +44,56 @@
         </div>
 
         <div id="seccion-tramites" class="scroll-mt-28">
-          <div v-if="!cargando && filtrados.length" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div v-for="tramite in filtrados" :key="tramite.id_tramite" class="card overflow-hidden flex flex-col hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200">
-              <div class="relative h-2 bg-orange"></div>
-              <div class="p-5 flex-1 flex flex-col">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <h3 class="text-lg font-bold text-orange-300 truncate">{{ tramite.modalidad.nombre }}</h3>
-                      <span class="text-xs text-slate-400">#{{ tramite.id_tramite }}</span>
-                    </div>
-                    <div class="flex items-center gap-2.5 mt-2">
-                      <Avatar :nombres="tramite.estudiante?.user?.nombres || ''" :apellidos="tramite.estudiante?.user?.apellidos || ''" :size="10" />
-                      <div>
-                        <p class="font-semibold text-white text-sm leading-tight">
-                          {{ tramite.estudiante.user.nombres }} {{ tramite.estudiante.user.apellidos }}
-                        </p>
-                        <p class="text-xs text-slate-400">
-                          R.U.: {{ tramite.estudiante.registro_universitario || '—' }} · C.I.: {{ tramite.estudiante.ci || '—' }}
-                        </p>
+          <div v-if="!cargando && filtrados.length" class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[640px] text-left">
+                <thead class="bg-white/5 border-b border-white/10">
+                  <tr>
+                    <th class="th">Trámite</th>
+                    <th class="th">Estudiante</th>
+                    <th class="th">Estado</th>
+                    <th class="th text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  <tr v-for="tramite in filtrados" :key="tramite.id_tramite" class="hover:bg-white/5 transition">
+                    <td class="td">
+                      <p class="font-bold text-orange-300">{{ tramite.modalidad.nombre }}</p>
+                      <p class="text-xs text-slate-400">#{{ tramite.id_tramite }}</p>
+                    </td>
+                    <td class="td">
+                      <div class="flex items-center gap-3">
+                        <Avatar :nombres="tramite.estudiante?.user?.nombres || ''" :apellidos="tramite.estudiante?.user?.apellidos || ''" :size="10" />
+                        <div>
+                          <p class="font-semibold text-white">{{ tramite.estudiante.user.nombres }} {{ tramite.estudiante.user.apellidos }}</p>
+                          <p class="text-xs text-slate-400">C.I.: {{ tramite.estudiante.ci || '—' }}</p>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <EstadoBadge :estado="tramite.estado_actual" :label="resumen(tramite).badge" />
-                </div>
-
-                <div v-if="tramite.estado_actual === 'solicitud_fecha_defensa' && tramite.hitos?.fecha_defensa_solicitada"
-                     class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-semibold">
-                  <AppIcon name="calendar" :size="13" />
-                  Solicitud de fecha de defensa pendiente de programar
-                </div>
-                <div v-else-if="tramite.estado_actual === 'solicitud_fecha_defensa'" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-400 text-xs font-semibold">
-                  <AppIcon name="calendar" :size="13" />
-                  El estudiante puede solicitar su fecha de defensa
-                </div>
-
-                <div class="mt-4 space-y-1.5 text-sm">
-                  <div v-if="resumen(tramite).conTutor" class="flex items-center gap-2 text-slate-300">
-                    <AppIcon name="user-check" :size="14" class="text-slate-400 shrink-0" />
-                    <span class="text-slate-400 font-medium">Tutor:</span>
-                    <span v-if="tramite.tutor">{{ tramite.tutor.nombres }} {{ tramite.tutor.apellidos }}</span>
-                    <span v-else class="text-orange-400 font-semibold">No asignado</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-slate-300">
-                    <AppIcon name="trending-up" :size="14" class="text-slate-400 shrink-0" />
-                    <span class="text-slate-400 font-medium">Progreso:</span>
-                    <span class="font-bold text-orange-300">{{ resumen(tramite).pct }}%</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-slate-300">
-                    <AppIcon name="chevron-right" :size="14" class="text-slate-400 shrink-0" />
-                    <span class="text-slate-400 font-medium">Etapa:</span>
-                    <span class="font-semibold text-slate-200">{{ resumen(tramite).etapa }}</span>
-                  </div>
-                </div>
-
-                <div class="mt-3 flex-1">
-                  <ProgressBar :value="resumen(tramite).pct" />
-                </div>
-
-                <div v-if="tab === 'concluidos' && resumen(tramite).modulos.length" class="mt-4">
-                  <p class="text-xs font-bold uppercase tracking-wide text-slate-400 mb-2">Etapas del flujo</p>
-                  <ul class="space-y-1.5">
-                    <li class="flex items-center justify-between gap-2 text-xs rounded-lg bg-white/5 border border-white/10 px-2.5 py-1.5">
-                      <span class="font-semibold text-slate-200">Solicitud Presentada</span>
-                      <span class="font-semibold text-emerald-300 text-right">Completado</span>
-                    </li>
-                    <li v-for="modulo in resumen(tramite).modulos" :key="modulo.id"
-                        class="flex items-center justify-between gap-2 text-xs rounded-lg bg-white/5 border border-white/10 px-2.5 py-1.5">
-                      <span class="font-semibold text-slate-200">{{ modulo.label }}</span>
-                      <span class="font-semibold text-right" :class="modulo.completado ? 'text-emerald-300' : 'text-slate-500'">
-                        {{ modulo.completado ? modulo.badge : (modulo.enProgreso ? 'En curso' : 'Pendiente') }}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div class="mt-4 flex flex-wrap gap-1.5">
-                  <a v-for="doc in tramite.documentos" :key="doc.id_documento"
-                     :href="assetUrl(doc.ruta_archivo)" target="_blank" rel="noopener noreferrer"
-                     class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-orange-300 bg-orange-500/10 border border-orange-500/30 hover:bg-orange-500/20 transition-all duration-200">
-                    <AppIcon name="link" :size="13" />
-                    {{ etiquetaDocumento(doc.tipo_documento) }} · Ver
-                  </a>
-                </div>
-
-                <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap gap-2">
-                  <button v-if="esGestion && tramite.estado_actual === 'solicitud_presentada'"
-                          class="btn-primary flex-1 py-2.5" @click="abrirAprobar(tramite)">
-                    <AppIcon name="check" :size="15" />
-                    Aprobar
-                  </button>
-                  <button v-if="esGestion && tramite.estado_actual === 'solicitud_presentada'"
-                          class="btn-rose flex-1 py-2.5" @click="abrirRechazo(tramite)">
-                    <AppIcon name="x" :size="15" />
-                    Rechazar
-                  </button>
-                  <button class="btn-warm flex-1 py-2.5" @click="gestionar(tramite)">
-                    <AppIcon name="chevron-right" :size="15" />
-                    Ver / Gestionar
-                  </button>
-                </div>
-              </div>
+                    </td>
+                    <td class="td">
+                      <EstadoBadge :estado="tramite.estado_actual" :label="resumen(tramite).badge" />
+                    </td>
+                    <td class="td">
+                      <div class="flex justify-end gap-2 whitespace-nowrap">
+                        <button v-if="esGestion && tramite.estado_actual === 'solicitud_presentada'"
+                                class="btn-primary px-3 py-2 text-xs" @click="abrirAprobar(tramite)">
+                          <AppIcon name="check" :size="14" />
+                          Aprobar
+                        </button>
+                        <button v-if="esGestion && tramite.estado_actual === 'solicitud_presentada'"
+                                class="btn-rose px-3 py-2 text-xs" @click="abrirRechazo(tramite)">
+                          <AppIcon name="x" :size="14" />
+                          Rechazar
+                        </button>
+                        <button class="btn-warm px-3 py-2 text-xs" @click="gestionar(tramite)">
+                          <AppIcon name="chevron-right" :size="14" />
+                          Ver / Gestionar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

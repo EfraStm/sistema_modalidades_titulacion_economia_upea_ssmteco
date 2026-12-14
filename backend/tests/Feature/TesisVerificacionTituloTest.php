@@ -390,6 +390,48 @@ class TesisVerificacionTituloTest extends TestCase
         }
     }
 
+    public function test_el_tribunal_se_designa_en_el_paso_2_y_sus_notas_se_registran_despues(): void
+    {
+        $this->crearModalidadTesis();
+        $tramite = $this->crearTramiteConTitulo(self::TITULO, $this->crearEstudianteConCuenta());
+        $tramite->update(['estado_actual' => 'tema_aprobado']);
+
+        $designacion = [
+            'paso' => 2,
+            'numero_resolucion' => 'HCC-0202/2026',
+            'fecha_resolucion' => now()->toDateString(),
+            'nota_suficiencia_tutor_entregada' => true,
+            'resolucion_tribunal_entregada' => true,
+            'tribunal' => [
+                ['rol' => 'presidente', 'nombre' => 'Ana Rojas', 'nota_suficiencia_entregada' => false],
+                ['rol' => 'vocal', 'nombre' => 'Luis Mamani', 'nota_suficiencia_entregada' => false],
+                ['rol' => 'secretario', 'nombre' => 'Carla Quispe', 'nota_suficiencia_entregada' => false],
+            ],
+        ];
+
+        $this->actingAs($this->crearUsuarioGestion())
+            ->post("/api/tramites/{$tramite->id_tramite}/flujo/tribunal_revisor", ['datos' => $designacion])
+            ->assertCreated();
+
+        $tramite->refresh();
+        $this->assertSame('tribunal_asignado', $tramite->estado_actual);
+        $this->assertSame('Ana Rojas', $tramite->hitos['modulos']['tribunal_revisor']['tribunal'][0]['nombre']);
+
+        $notas = $designacion;
+        unset($notas['paso']);
+        $notas['tribunal'] = array_map(
+            fn (array $miembro) => array_merge($miembro, ['nota_suficiencia_entregada' => true]),
+            $designacion['tribunal'],
+        );
+
+        $this->actingAs($this->crearUsuarioGestion())
+            ->post("/api/tramites/{$tramite->id_tramite}/flujo/tribunal_revisor", ['datos' => $notas])
+            ->assertCreated();
+
+        $this->assertSame('tribunal_asignado', $tramite->refresh()->estado_actual);
+        $this->assertTrue((bool) $tramite->hitos['modulos']['tribunal_revisor']['tribunal'][2]['nota_suficiencia_entregada']);
+    }
+
     public function test_la_solicitud_acepta_el_titulo_sin_documentos_pdf(): void
     {
         $estudiante = $this->crearEstudianteConCuenta();

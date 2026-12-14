@@ -141,7 +141,6 @@
     <!-- CON SOLICITUD ACTIVA: seguimiento del flujo -->
     <!-- ============================================================== -->
     <div v-else class="space-y-6">
-      <AvisosEstudiante :tramite="tramite" />
       <SeguimientoExcelencia :tramite="tramite" />
       <ExcelenciaActualizacionesKardex :tramite="tramite" />
     </div>
@@ -157,7 +156,6 @@ import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import SeguimientoExcelencia from '../components/SeguimientoExcelencia.vue';
-import AvisosEstudiante from '@/modules/estudiantes/components/AvisosEstudiante.vue';
 import ExcelenciaActualizacionesKardex from '../components/ExcelenciaActualizacionesKardex.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExcelenciaStore } from '../stores/excelencia';

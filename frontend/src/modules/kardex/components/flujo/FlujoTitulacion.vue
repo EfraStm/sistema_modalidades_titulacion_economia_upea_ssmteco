@@ -61,6 +61,19 @@
     <!-- Pasos del flujo -->
     <div class="grid grid-cols-1 gap-4">
       <template v-for="(m, i) in modulos" :key="m.id">
+        <div v-if="puedeCorregir(m)" class="flex justify-end -mb-2">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide ring-1 transition"
+            :class="editandoId === m.id
+              ? 'bg-orange-500/15 text-orange-200 ring-orange-500/40 hover:bg-orange-500/25'
+              : 'bg-white/5 text-slate-200 ring-white/15 hover:bg-white/10'"
+            @click="seleccionarModulo(m.id)"
+          >
+            <AppIcon :name="editandoId === m.id ? 'x' : 'pencil'" :size="13" />
+            {{ editandoId === m.id ? 'Cancelar corrección' : 'Corregir' }}
+          </button>
+        </div>
         <ModuloPerfil
           v-if="m.id === config?.moduloPerfil"
           :id="`modulo-${m.id}`"
@@ -228,7 +241,13 @@ const fechaInicio = computed(() =>
   fechaLegible(props.tramite?.hitos?.solicitud_presentada || props.tramite?.created_at),
 );
 
-const editable = computed(() => config.value?.nombre === 'Tesis de Grado');
+const editable = computed(() => Boolean(config.value));
+
+// Solo se corrige un módulo ya registrado; el perfil no se edita mientras está remitido al HCC.
+function puedeCorregir(modulo) {
+  if (!editable.value || !modulo.completado) return false;
+  return !(perfilRemitido.value && modulo.id === config.value?.moduloPerfil);
+}
 
 function seleccionarModulo(moduloId) {
   if (!editable.value) return;

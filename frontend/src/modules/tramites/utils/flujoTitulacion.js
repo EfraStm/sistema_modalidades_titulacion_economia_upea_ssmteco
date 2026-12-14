@@ -544,20 +544,6 @@ export function actualizacionesKardex(tramite) {
     };
   });
 
-  const datosPub = modulos.publicacion || null;
-  const archivo = datosPub?.archivo;
-  if (datosPub || tramite?.estado_actual === 'titulado') {
-    lista.push({
-      id: 'publicacion',
-      label: 'Publicación del documento final',
-      estado: archivo ? 'publicado' : 'titulado',
-      badge: archivo ? 'Documento publicado' : 'Pendiente de publicación',
-      icon: 'upload-cloud',
-      fecha: datosPub?.fecha_publicacion ? String(datosPub.fecha_publicacion).slice(0, 10) : null,
-      campos: camposDeModulo(config, 'publicacion', datosPub, tramite),
-    });
-  }
-
   return lista.map((a) => ({
     ...a,
     completado: a.campos.length > 0 || a.fecha !== null,
@@ -628,7 +614,7 @@ export function validarModulo(moduloId, datos = {}, modalidad = null) {
           if (!miembro || !val(miembro.nombre)) {
             errores.push(`Complete el nombre del ${etiquetaRol}.`);
           }
-          if (!miembro?.nota_suficiencia_entregada) {
+          if (Number(datos.paso) !== 2 && !miembro?.nota_suficiencia_entregada) {
             errores.push(`Confirme que el ${etiquetaRol} entregó su Nota de Suficiencia.`);
           }
         });

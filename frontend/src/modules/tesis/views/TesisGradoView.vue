@@ -110,7 +110,7 @@
                   </div>
                   <p class="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
                     <AppIcon name="info" :size="13" />
-                    KARDEX verificará que el título no esté repetido en otro trabajo de grado
+                    Se verificará que el título no esté repetido en otro trabajo de grado
                     antes de aprobar tu perfil.
                   </p>
                 </div>
@@ -153,9 +153,6 @@
       <!-- CON TESIS ACTIVA: seguimiento del flujo -->
       <!-- ============================================================== -->
       <div v-else class="space-y-6">
-        <!-- Avisos del trámite (siguiente paso, documentos, plazos), actualizados automáticamente -->
-        <AvisosEstudiante :tramite="tramite" />
-
         <!-- Cabecera: estado y avance por fase -->
         <div class="card p-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -195,6 +192,8 @@
               <p class="text-[11px] font-bold uppercase tracking-wide" :class="estadoFase(fase).texto">{{ fase.label }}</p>
             </div>
           </div>
+
+          <SubmodulosTitulacion :tramite="tramite" class="mt-5" />
         </div>
 
         <!-- Perfil de tesis: solo lectura en seguimiento -->
@@ -229,7 +228,7 @@
                 </div>
                 <p class="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
                   <AppIcon name="info" :size="13" />
-                  KARDEX verificará que el título no esté repetido en otro trabajo de grado antes de aprobar tu perfil.
+                  Se verificará que el título no esté repetido en otro trabajo de grado antes de aprobar tu perfil.
                 </p>
               </div>
 
@@ -274,7 +273,7 @@
              class="rounded-xl bg-red-900/50 border border-red-500/30 p-5 flex items-start gap-3 text-red-400">
           <AppIcon name="x-circle" :size="20" class="mt-0.5 shrink-0" />
           <div class="flex-1">
-            <p class="font-bold text-sm">KARDEX rechazó tu perfil de tesis.</p>
+            <p class="font-bold text-sm">Tu perfil de tesis fue observado.</p>
             <p class="text-sm mt-1">
               No puedes avanzar a la siguiente etapa hasta que tu perfil sea aceptado.
               Corrige lo indicado y vuelve a presentarlo con un título de tesis diferente.
@@ -293,7 +292,7 @@
               <p class="mt-0.5 text-sm text-slate-200 italic">“{{ rechazoPerfil.observacion }}”</p>
             </div>
 
-            <p class="mt-3 text-xs font-semibold text-amber-300">Contacta a Kardex para corregir tu perfil.</p>
+            <p class="mt-3 text-xs font-semibold text-amber-300">Corrige tu perfil y vuelve a presentarlo.</p>
           </div>
         </div>
 
@@ -304,7 +303,7 @@
           <div class="flex-1">
             <p class="font-bold text-sm">La Comisión Revisora calificó tu documento como insuficiente.</p>
             <p class="text-sm mt-1">Debes revisar tu trabajo, corregir las observaciones señaladas y volver a presentarlo a la Comisión Revisora.</p>
-            <p class="mt-3 text-xs font-semibold text-amber-300">Contacta a Kardex/Comisión Revisora para el reenvío del documento corregido.</p>
+            <p class="mt-3 text-xs font-semibold text-amber-300">Reenvía el documento corregido desde tu seguimiento.</p>
           </div>
         </div>
 
@@ -316,7 +315,7 @@
             <h4 class="font-bold text-emerald-300">¡Trabajo Aprobado!</h4>
             <p class="text-sm mt-1">
               La Comisión Revisora calificó tu tesis como suficiente. Ya puedes solicitar
-              la fecha de tu defensa; Kardex o Secretaría la programará.
+              la fecha de tu defensa; luego se programará la defensa.
             </p>
           </div>
         </div>
@@ -337,8 +336,8 @@
         <!-- Countdown del periodo de presentación / correcciones -->
         <CountdownTitulacion v-if="countdownCfg && !tramiteConcluido" v-bind="countdownCfg" />
 
-        <!-- Solicitud de fecha de defensa: solo lectura -->
-        <div v-if="puedeSolicitarFechaDefensa(tramite.estado_actual)"
+        <!-- Solicitud de fecha de defensa: solo lectura. En Tesis la defensa la programa Kardex. -->
+        <div v-if="!esTesis && puedeSolicitarFechaDefensa(tramite.estado_actual)"
              class="rounded-2xl ring-1 p-5"
              :class="necesitaSolicitar ? 'bg-orange-500/10 ring-orange-500/30' : 'bg-emerald-500/10 ring-emerald-500/30'">
           <div class="flex items-start gap-3">
@@ -349,11 +348,11 @@
             <div class="flex-1 min-w-0">
               <h4 class="font-bold text-white">Solicitud de fecha de defensa</h4>
               <p v-if="necesitaSolicitar" class="text-sm text-slate-400 mt-1">
-                Tu tesis está habilitada para defensa. Kardex o Secretaría programará la fecha de defensa.
+                Tu tesis está habilitada para defensa. Falta programar la fecha de defensa.
               </p>
               <template v-else>
                 <p class="text-sm text-slate-400 mt-1">
-                  Solicitud registrada ante Kardex o Secretaría,
+                  Solicitud registrada,
                   <span class="font-semibold text-emerald-300">
                     {{ tramite.hitos?.fecha_defensa_sugerida ? 'con fecha sugerida: ' + formatoFechaLarga(tramite.hitos.fecha_defensa_sugerida) + '.' : 'quienes te programarán una fecha de defensa.' }}
                   </span>
@@ -365,7 +364,7 @@
         </div>
 
         <!-- Fecha de defensa programada -->
-        <div v-if="tramite.estado_actual === 'defensa_programada' && tramite.hitos?.fecha_defensa"
+        <div v-if="fechaDefensaProgramada && ['defensa_programada', 'tribunal_asignado'].includes(tramite.estado_actual)"
              class="rounded-2xl bg-orange-500/10 border border-orange-500/30 p-5">
           <div class="flex items-center gap-3">
             <span class="w-11 h-11 rounded-xl bg-orange-500/15 text-orange-300 border border-orange-500/40 flex items-center justify-center">
@@ -373,13 +372,13 @@
             </span>
             <div>
               <h4 class="font-bold text-orange-200">Fecha de defensa programada</h4>
-              <p class="text-sm text-orange-300 font-semibold">{{ formatoFechaLarga(tramite.hitos.fecha_defensa) }}</p>
+              <p class="text-sm text-orange-300 font-semibold">{{ formatoFechaLarga(fechaDefensaProgramada) }}</p>
             </div>
           </div>
         </div>
 
-        <!-- Publicación del documento final: la realiza Kardex -->
-        <div v-if="tramite.estado_actual === 'defensa_aprobada' || tramite.estado_actual === 'titulado'" class="card overflow-hidden">
+        <!-- Publicación del documento final: en Tesis no es un módulo de Kardex -->
+        <div v-if="!esTesis && (tramite.estado_actual === 'defensa_aprobada' || tramite.estado_actual === 'titulado')" class="card overflow-hidden">
           <div class="h-2" :class="publicacionSubida ? 'bg-emerald-500' : 'bg-orange'"></div>
           <div class="p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-4">
@@ -433,12 +432,12 @@
     <UiModal v-model="mostrarReenvio" title="Presentar Perfil Corregido" max-width="520px">
       <form @submit.prevent="enviarReenvio" class="space-y-5">
         <p class="text-sm text-slate-400">
-          KARDEX rechazó tu perfil. Presenta nuevamente el perfil con un
+          Tu perfil fue observado. Presenta nuevamente el perfil con un
           <strong class="text-slate-200">título de tesis diferente</strong> al rechazado y
           adjunta la versión corregida en PDF.
         </p>
         <div v-if="rechazoPerfil?.titulo">
-          <label class="label">Título rechazado por KARDEX</label>
+          <label class="label">Título observado</label>
           <p class="input !bg-white/5 !text-slate-400 cursor-not-allowed truncate" :title="rechazoPerfil.titulo">
             {{ rechazoPerfil.titulo }}
           </p>
@@ -536,7 +535,7 @@ import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import UiModal from '@/ui/UiModal.vue';
 import TesisActualizacionesKardex from '../components/TesisActualizacionesKardex.vue';
-import AvisosEstudiante from '@/modules/estudiantes/components/AvisosEstudiante.vue';
+import SubmodulosTitulacion from '@/modules/tramites/components/SubmodulosTitulacion.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useTesisStore } from '../stores/tesis';
 import { FASES_TESIS, DESCRIPCION_ESTADO, faseDe, countdownDe, puedeSolicitarFechaDefensa, reoptarInfo } from '../utils/flujo';
@@ -601,6 +600,11 @@ const reoptar = computed(() => reoptarInfo(tramite.value, {
 const puedeIniciarNueva = computed(() => !tesisAprobada.value && (!tesisReprobada.value || reoptar.value.puede));
 
 const descripcionEstado = computed(() => DESCRIPCION_ESTADO[tramite.value?.estado_actual]);
+
+// Fecha de defensa que Kardex registra en el módulo de defensa (paso 3).
+const fechaDefensaProgramada = computed(() =>
+  tramite.value?.hitos?.modulos?.defensa?.fecha_defensa || tramite.value?.hitos?.fecha_defensa || null,
+);
 const countdownCfg = computed(() => countdownDe(tramite.value));
 
 // true cuando el estudiante ya envió su solicitud de fecha de defensa a Kardex.
@@ -789,7 +793,7 @@ async function sincronizarTramite() {
     await tramitesStore.cargarTramiteActivo(true);
     const estado = tramite.value?.estado_actual || null;
     if (estado && ultimoEstadoVisto && estado !== ultimoEstadoVisto) {
-      toastStore.info(`Kardex actualizó tu tesis: ${formatoEstado(estado)}.`);
+      toastStore.info(`Tu tesis cambió de estado: ${formatoEstado(estado)}.`);
     }
     ultimoEstadoVisto = estado;
     if (tramiteConcluido.value) detenerSeguimiento();
@@ -899,7 +903,7 @@ async function enviarSolicitudFecha() {
     tramitesStore.tramiteActivo = data;
     ultimoEstadoVisto = tramite.value?.estado_actual || null;
     fechaSugerida.value = '';
-    toastStore.success('Solicitud de fecha de defensa enviada. Kardex o Secretaría la programará.');
+    toastStore.success('Solicitud de fecha de defensa enviada.');
   } catch (error) {
     toastStore.error('Error al solicitar: ' + detalleDeError(error, 'Verifique los datos'));
   }

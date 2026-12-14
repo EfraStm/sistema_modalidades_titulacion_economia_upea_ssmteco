@@ -837,6 +837,14 @@ function enviar() {
       return;
     }
     resolucionTribunalEntregada.value = true;
+    const designacion = { ...obtenerDatos(), paso: 2 };
+    const resDesignacion = validarModulo('tribunal_revisor', designacion, props.config?.nombre);
+    if (!resDesignacion.ok) {
+      errores.value = resDesignacion.errores;
+      return;
+    }
+    errores.value = [];
+    emit('guardar', designacion, obtenerArchivos());
     paso.value = '3';
     return;
   }

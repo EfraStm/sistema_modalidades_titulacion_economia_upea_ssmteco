@@ -62,6 +62,50 @@
             </div>
           </dl>
           <p v-else class="mt-2 text-xs text-slate-500">Aún no registrado por Kardex.</p>
+
+          <!-- Avisos del estudiante correspondientes a esta acción de KARDEX -->
+          <div v-if="avisosDeAccion(act).length" class="mt-3 space-y-2 border-t border-white/10 pt-3">
+            <div
+              v-for="aviso in avisosDeAccion(act)"
+              :key="aviso.id"
+              class="rounded-xl border px-3.5 py-3 flex items-start gap-2.5"
+              :class="aviso.clase"
+            >
+              <span
+                class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ring-1"
+                :class="aviso.iconoClase"
+              >
+                <AppIcon :name="aviso.icon" :size="15" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-sm font-bold" :class="aviso.tituloClase">{{ aviso.titulo }}</p>
+                  <span
+                    v-if="aviso.etiqueta"
+                    class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ring-1"
+                    :class="aviso.etiquetaClase"
+                  >
+                    {{ aviso.etiqueta }}
+                  </span>
+                </div>
+                <p class="mt-0.5 text-xs leading-relaxed" :class="aviso.textoClase">
+                  {{ aviso.descripcion }}
+                </p>
+                <p v-if="aviso.siguiente" class="mt-2 text-xs leading-relaxed font-semibold" :class="aviso.tituloClase">
+                  Siguiente paso: <span class="font-normal" :class="aviso.textoClase">{{ aviso.siguiente }}</span>
+                </p>
+                <ul v-if="aviso.detalles.length" class="mt-2 flex flex-wrap gap-1.5">
+                  <li
+                    v-for="detalle in aviso.detalles"
+                    :key="detalle"
+                    class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200"
+                  >
+                    {{ detalle }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </li>
       </ol>
     </div>
@@ -75,18 +119,42 @@
 // encarga de la presentación: estado, fecha, detalle en dos columnas y enlaces
 // a los PDF que Kardex registró. Así Tesis, Trabajo Dirigido, Examen de Grado
 // y Excelencia Académica muestran exactamente el mismo bloque.
+import { computed } from 'vue';
 import { assetUrl } from '@/core/http/storage';
 import { fechaLegible } from '@/modules/kardex/utils/formato';
 import AppIcon from '@/ui/AppIcon.vue';
 
-defineProps({
+const props = defineProps({
   actualizaciones: { type: Array, default: () => [] },
+  // Avisos del estudiante. Cada uno trae `modulo`, el id de la acción del flujo
+  // debajo de la cual debe mostrarse.
+  avisos: { type: Array, default: () => [] },
   icon: { type: String, default: 'clipboard' },
   descripcion: {
     type: String,
     default: 'Todo lo que Kardex registró en tu trámite, módulo por módulo.',
   },
 });
+
+/** Agrupa los avisos por la acción de KARDEX a la que pertenecen. */
+const avisosPorModulo = computed(() => {
+  const mapa = {};
+  const ids = props.actualizaciones.map((act) => act.id);
+
+  for (const aviso of props.avisos) {
+    // Si el aviso no encuentra su módulo, se muestra bajo la primera acción.
+    const clave = aviso.modulo && ids.includes(aviso.modulo) ? aviso.modulo : ids[0];
+    if (!clave) continue;
+    (mapa[clave] ||= []).push(aviso);
+  }
+
+  return mapa;
+});
+
+/** Avisos que corresponden a una acción concreta del flujo. */
+function avisosDeAccion(act) {
+  return avisosPorModulo.value[act.id] || [];
+}
 
 function esDestacado(act) {
   return act.destacado === true || act.id === 'publicacion';
