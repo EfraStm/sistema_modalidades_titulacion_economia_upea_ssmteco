@@ -7,7 +7,7 @@
           <span class="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-300">
             <AppIcon :name="icon" :size="17" />
           </span>
-          Flujo seguido por Kardex
+          Flujo Modalidad Tésis de Grado
         </h3>
         <span class="text-[11px] font-semibold text-slate-400 inline-flex items-center gap-1.5">
           <AppIcon name="check-square" :size="12" />
@@ -132,7 +132,7 @@ const props = defineProps({
   icon: { type: String, default: 'clipboard' },
   descripcion: {
     type: String,
-    default: 'Todo lo que Kardex registró en tu trámite, módulo por módulo.',
+    default: 'Aqui se ve todos los registros de tu Trámite.',
   },
 });
 

@@ -71,7 +71,7 @@ export function submodulosTitulacion(tramite) {
       id: 'remision',
       modulo: config.moduloPerfil,
       moduloLabel: config.etiquetaPerfil,
-      label: 'Perfil remitido al HCC',
+      label: 'Perfil remitido al HCC1',
       detalle: '',
       completado: alcanzo(estado, 'pendiente_concejo_universitario'),
     },

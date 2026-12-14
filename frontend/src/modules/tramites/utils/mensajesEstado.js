@@ -215,7 +215,7 @@ function mensajesTesis() {
   return {
     pendiente_concejo_universitario: mensaje(
       'Perfil remitido al HCC',
-      'Tu perfil de tesis está pendiente de la resolución del HCC.',
+      'Tu perfil de tésis está pendiente de la resolución del HCC.',
       ACCION_KARDEX,
       'Resolución del HCC y designación del tutor',
     ),
