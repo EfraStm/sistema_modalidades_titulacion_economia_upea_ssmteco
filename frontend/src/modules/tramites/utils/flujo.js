@@ -15,7 +15,7 @@
  */
 export const FASES_FLUJO = [
   { id: 'solicitud', label: 'Solicitud', icon: 'file-text', estados: ['solicitud_presentada'] },
-  { id: 'consejo', label: 'HCC', icon: 'shield', estados: ['pendiente_concejo_universitario', 'perfil_aprobado', 'perfil_rechazado'] },
+  { id: 'consejo', label: 'Revisión', icon: 'shield', estados: ['pendiente_concejo_universitario', 'perfil_aprobado', 'perfil_rechazado'] },
   { id: 'investigacion', label: 'Investigación', icon: 'book', estados: ['tutor_asignado', 'tema_aprobado', 'investigacion_en_desarrollo', 'documento_final_presentado'] },
   { id: 'revision', label: 'Tribunal Revisor', icon: 'eye', estados: ['comision_revisora', 'tribunal_asignado', 'suficiente', 'insuficiente'] },
   { id: 'defensa', label: 'Defensa', icon: 'award', estados: ['solicitud_fecha_defensa', 'defensa_programada', 'defensa_en_curso', 'defensa_aprobada', 'correcciones_90_dias', 'titulado', 'aprobado', 'reprobado'] },
@@ -39,7 +39,7 @@ export const ESTADOS_SOLICITAR_DEFENSA = ['suficiente', 'correcciones_90_dias', 
 export function crearDescripciones(titulo, perfil) {
   return {
     solicitud_presentada: 'Tu solicitud fue presentada. Espera la verificación de la documentación.',
-    pendiente_concejo_universitario: 'Tu solicitud fue remitida al HCC y está pendiente de evaluación.',
+    pendiente_concejo_universitario: 'Tu solicitud está en revisión para la aprobación del perfil.',
     perfil_aprobado: `Tu ${perfil} fue aprobado. Se asignará un tutor.`,
     perfil_rechazado: 'Tu perfil fue observado. Corrígelo y reenvíalo.',
     tutor_asignado: 'Se te asignó un tutor. Tu investigación está por comenzar.',

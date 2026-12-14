@@ -74,7 +74,7 @@
               Datos de Contacto y Cuenta
             </h2>
             <p class="mt-1 text-xs text-slate-400">
-              Tu usuario y contraseña los genera la instancia académica (Kardex).
+              Tu usuario y contraseña los asigna la instancia académica.
               No puedes editar tu perfil ni tus credenciales.
             </p>
             <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
@@ -101,72 +101,16 @@
       </div>
 
       <div v-else class="space-y-6">
-        <ModalidadEnCursoBanner
-          v-if="tramitesStore.tramiteActivo && esExamenActivo"
-          titulo="Examen de Grado"
-          :estado="tramitesStore.tramiteActivo.estado_actual"
-          icon="clipboard"
-          to="/estudiante/examen"
-        />
+        <!-- Vista de seguimiento del trámite activo: cabecera con el avance,
+             estado global y línea de tiempo de la modalidad. Es solo lectura. -->
+        <SeguimientoTitulacion v-if="seguimiento" :resumen="seguimiento" />
 
-        <ModalidadEnCursoBanner
-          v-else-if="tramitesStore.tramiteActivo && esExcelenciaActivo"
-          titulo="Excelencia Académica"
-          :estado="tramitesStore.tramiteActivo.estado_actual"
-          icon="award"
-          to="/estudiante/excelencia"
-        />
-
-        <ModalidadEnCursoBanner
-          v-else-if="tramitesStore.tramiteActivo && esTrabajoDirigidoActivo"
-          titulo="Trabajo Dirigido"
-          :estado="tramitesStore.tramiteActivo.estado_actual"
-          icon="folder"
-          to="/estudiante/trabajo-dirigido"
-        />
-
-        <ModalidadEnCursoBanner
-          v-else-if="tramitesStore.tramiteActivo && esTesisActivo"
-          titulo="Tesis de Grado"
-          :estado="tramitesStore.tramiteActivo.estado_actual"
-          icon="graduation"
-          to="/estudiante/tesis"
-        />
-
+        <!-- Respaldo para trámites de modalidades sin modelo de seguimiento. -->
         <div v-else-if="tramitesStore.tramiteActivo" class="card overflow-hidden">
           <div class="h-2 bg-orange"></div>
           <div class="p-6 sm:p-8">
             <TimelineTramite :tramite="tramitesStore.tramiteActivo" title="Seguimiento de mi Titulación" :mostrar-responsable="false" />
           </div>
-        </div>
-
-        <!-- Flujo seguido por Kardex de la modalidad activa, con los avisos
-             del estudiante integrados debajo de cada acción -->
-        <TesisActualizacionesKardex
-          v-if="tramitesStore.tramiteActivo && esTesisActivo"
-          :tramite="tramitesStore.tramiteActivo"
-        />
-
-        <TrabajoDirigidoActualizacionesKardex
-          v-else-if="tramitesStore.tramiteActivo && esTrabajoDirigidoActivo"
-          :tramite="tramitesStore.tramiteActivo"
-        />
-
-        <ExamenActualizacionesKardex
-          v-else-if="tramitesStore.tramiteActivo && esExamenActivo"
-          :tramite="tramitesStore.tramiteActivo"
-        />
-
-        <ExcelenciaActualizacionesKardex
-          v-else-if="tramitesStore.tramiteActivo && esExcelenciaActivo"
-          :tramite="tramitesStore.tramiteActivo"
-        />
-
-        <div v-if="tramiteAprobado" class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 flex items-start gap-3 text-emerald-300">
-          <AppIcon name="award" :size="24" class="mt-0.5 shrink-0" />
-          <p class="text-base font-semibold">
-            ¡FELICIDADES! Culminaste satisfactoriamente aprobando esta modalidad de titulación.
-          </p>
         </div>
 
         <template v-if="mostrarInicioSolicitud">
@@ -202,7 +146,7 @@
                 </div>
                 <div>
                   <h2 class="text-lg font-extrabold text-white transition-colors duration-200 group-hover:text-orange-300">Tesis de Grado</h2>
-                  <p class="text-sm text-slate-400">Aqui puedes solicitar la modalidad de graduación de Tesis de Grado y realizar el seguimiento correspondiente.</p>
+                  <p class="text-sm text-slate-400">Aquí puedes solicitar la modalidad de graduación de Tesis de Grado y realizar el seguimiento correspondiente.</p>
                 </div>
               </div>
               <span class="btn-warm px-5 py-2.5">
@@ -243,7 +187,7 @@
                   <h2 class="text-lg font-extrabold text-white transition-colors duration-200 group-hover:text-amber-300">Excelencia Académica</h2>
                   <p class="text-sm text-slate-400">
                     Solicita la modalidad y sigue la designación del tribunal,
-                    el informe de evaluación y la lectura del acta registrados por Kardex.
+                    el informe de evaluación y la lectura del acta.
                   </p>
                 </div>
               </div>
@@ -265,8 +209,8 @@
                 <div>
                   <h2 class="text-lg font-extrabold text-white transition-colors duration-200 group-hover:text-amber-300">Examen de Grado</h2>
                   <p class="text-sm text-slate-400">
-                    Solicita la modalidad por examen teórico y de especialidad; KARDEX verifica
-                    tus intentos y registra el avance correspondiente.
+                    Solicita la modalidad por examen teórico y de especialidad;
+                    aquí puedes seguir la verificación de tus intentos y el avance del proceso.
                   </p>
                 </div>
               </div>
@@ -293,13 +237,8 @@ import { useTesisStore, reoptarInfo } from '@/modules/tesis';
 import { useTrabajoDirigidoStore } from '@/modules/trabajodirigido';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useEstudianteStore } from '../stores/estudiante';
-import ModalidadEnCursoBanner from '../components/ModalidadEnCursoBanner.vue';
-import TesisActualizacionesKardex from '@/modules/tesis/components/TesisActualizacionesKardex.vue';
-import TrabajoDirigidoActualizacionesKardex from '@/modules/trabajodirigido/components/TrabajoDirigidoActualizacionesKardex.vue';
-import ExamenActualizacionesKardex from '@/modules/examen/components/ExamenActualizacionesKardex.vue';
-import ExcelenciaActualizacionesKardex from '@/modules/excelencia/components/ExcelenciaActualizacionesKardex.vue';
-import { esFlujoExamen } from '@/modules/examen/utils/flujoExamen';
-import { esFlujoExcelencia } from '@/modules/excelencia/utils/flujoExcelencia';
+import SeguimientoTitulacion from '../components/SeguimientoTitulacion.vue';
+import { resumenSeguimiento } from '../utils/seguimientoTitulacion';
 import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import StatCard from '@/ui/StatCard.vue';
@@ -356,24 +295,10 @@ const articuloModalidad = computed(() => {
   return 'tesis de grado';
 });
 
-// true si el trámite activo es de la modalidad Tesis de Grado: en ese caso el
-// portal no duplica la línea de tiempo (la muestra el módulo dedicado), solo
-// el resumen/estado con acceso al módulo.
-const esTesisActivo = computed(() => tramitesStore.tramiteActivo?.modalidad?.nombre === 'Tesis de Grado');
-
-// true si el trámite activo es de la modalidad Trabajo Dirigido: al igual que
-// la Tesis, la modalidad tiene su propio módulo de seguimiento y el portal
-// solo muestra el resumen/estado con acceso al módulo.
-const esTrabajoDirigidoActivo = computed(
-  () => tramitesStore.tramiteActivo?.modalidad?.nombre === 'Trabajo Dirigido',
-);
-
-// true si el trámite activo es de la modalidad Examen de Grado: el seguimiento
-// muestra el avance en tarjetas, los intentos y la última actualización.
-const esExamenActivo = computed(() => esFlujoExamen(tramitesStore.tramiteActivo));
-
-// true si el trámite activo es de la modalidad Excelencia Académica.
-const esExcelenciaActivo = computed(() => esFlujoExcelencia(tramitesStore.tramiteActivo));
+// Modelo de solo lectura del trámite activo para la vista de seguimiento.
+// Devuelve null si la modalidad no tiene pasos reconocidos; en ese caso se
+// conserva la línea de tiempo genérica como respaldo.
+const seguimiento = computed(() => resumenSeguimiento(tramitesStore.tramiteActivo));
 
 // Seguimiento en vivo: mientras el portal esté abierto con un trámite activo,
 // este se refresca en segundo plano (silencioso, sin indicador de carga) para

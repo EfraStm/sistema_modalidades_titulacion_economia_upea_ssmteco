@@ -1,0 +1,371 @@
+{
+  "descripcion": "Ejemplo de la salida de resumenSeguimiento(tramite) para las cuatro modalidades de titulación. La vista SeguimientoTitulacion.vue consume exactamente esta forma: cabecera, estado global, porcentaje, pasos con estado/fecha/aviso y el bloque de paso actual.",
+  "modalidades": [
+    {
+      "tramiteId": 9001,
+      "modalidad": "Tesis de Grado",
+      "modalidadIcono": "graduation",
+      "estudiante": {
+        "nombres": "María Fernanda",
+        "apellidos": "Quispe Mamani",
+        "registro_universitario": "2020-12345",
+        "ci": "9876543"
+      },
+      "porcentaje": 45,
+      "estadoGlobal": {
+        "clave": "proceso",
+        "label": "En proceso",
+        "icon": "clock"
+      },
+      "pasos": [
+        {
+          "id": "perfil_tesis",
+          "nombre": "Propuesta y perfil",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "20 ago 2026",
+          "fechaISO": "2026-08-20",
+          "aviso": "Perfil Aprobado · 20 ago 2026",
+          "icon": "file-text",
+          "badge": "Perfil Aprobado"
+        },
+        {
+          "id": "aprobacion_tema",
+          "nombre": "Tema y tutor",
+          "estado": "actual",
+          "estadoLabel": "En curso",
+          "fecha": "15 sept 2026",
+          "fechaISO": "2026-09-15",
+          "aviso": "Desarrollas tu investigación con tu tutor dentro del plazo establecido.",
+          "icon": "book",
+          "badge": "Tema y Tutor Aprobados"
+        },
+        {
+          "id": "tribunal_revisor",
+          "nombre": "Revisión del tribunal",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "users",
+          "badge": "Tribunal Asignado"
+        },
+        {
+          "id": "defensa",
+          "nombre": "Defensa y titulación",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "award",
+          "badge": "Titulado"
+        }
+      ],
+      "pasoActual": {
+        "id": "aprobacion_tema",
+        "nombre": "Tema y tutor",
+        "titulo": "Investigación en desarrollo",
+        "detalle": "Desarrollas tu investigación con tu tutor dentro del plazo establecido.",
+        "siguiente": "Presentación del documento final de tu tesis",
+        "tipo": "warning",
+        "icon": "alert-triangle",
+        "etiqueta": "Acción tuya",
+        "indice": 2,
+        "total": 4
+      }
+    },
+    {
+      "tramiteId": 9003,
+      "modalidad": "Trabajo Dirigido",
+      "modalidadIcono": "folder",
+      "estudiante": {
+        "nombres": "Jorge Luis",
+        "apellidos": "Fernández Cruz",
+        "registro_universitario": "2018-33445",
+        "ci": "8123456"
+      },
+      "porcentaje": 60,
+      "estadoGlobal": {
+        "clave": "proceso",
+        "label": "En proceso",
+        "icon": "clock"
+      },
+      "pasos": [
+        {
+          "id": "perfil_proyecto",
+          "nombre": "Inscripción y perfil",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "05 jul 2026",
+          "fechaISO": "2026-07-05",
+          "aviso": "Perfil Aprobado · 05 jul 2026",
+          "icon": "file-text",
+          "badge": "Perfil Aprobado"
+        },
+        {
+          "id": "aprobacion_tema",
+          "nombre": "Tema y tutor",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "12 ago 2026",
+          "fechaISO": "2026-08-12",
+          "aviso": "Tema y Tutor Aprobados · 12 ago 2026",
+          "icon": "book",
+          "badge": "Tema y Tutor Aprobados"
+        },
+        {
+          "id": "tribunal_revisor",
+          "nombre": "Revisión del tribunal",
+          "estado": "actual",
+          "estadoLabel": "En curso",
+          "fecha": "20 sept 2026",
+          "fechaISO": "2026-09-20",
+          "aviso": "Tu tribunal revisor fue designado. Notas de suficiencia registradas: 2 de 3.",
+          "icon": "users",
+          "badge": "Tribunal Asignado"
+        },
+        {
+          "id": "defensa",
+          "nombre": "Entrega final y defensa",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "award",
+          "badge": "Titulado"
+        }
+      ],
+      "pasoActual": {
+        "id": "tribunal_revisor",
+        "nombre": "Revisión del tribunal",
+        "titulo": "Tribunal revisor designado",
+        "detalle": "Tu tribunal revisor fue designado. Notas de suficiencia registradas: 2 de 3.",
+        "siguiente": "Notas de suficiencia de los miembros del tribunal",
+        "tipo": "info",
+        "icon": "clock",
+        "etiqueta": "En curso",
+        "indice": 3,
+        "total": 4
+      }
+    },
+    {
+      "tramiteId": 9004,
+      "modalidad": "Excelencia Académica",
+      "modalidadIcono": "award",
+      "estudiante": {
+        "nombres": "Ana Belén",
+        "apellidos": "Castro Suárez",
+        "registro_universitario": "2020-77889",
+        "ci": "7345612"
+      },
+      "porcentaje": 52,
+      "estadoGlobal": {
+        "clave": "proceso",
+        "label": "En proceso",
+        "icon": "clock"
+      },
+      "pasos": [
+        {
+          "id": "inicio_tramite",
+          "nombre": "Verificación de requisitos",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "04 may 2026",
+          "fechaISO": "2026-05-04",
+          "aviso": "Solicitud Presentada · 04 may 2026",
+          "icon": "inbox",
+          "badge": "Solicitud Presentada"
+        },
+        {
+          "id": "designacion_tribunal",
+          "nombre": "Aprobación de modalidad",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "20 may 2026",
+          "fechaISO": "2026-05-20",
+          "aviso": "Tribunal Designado · 20 may 2026",
+          "icon": "users",
+          "badge": "Tribunal Designado"
+        },
+        {
+          "id": "informe_tribunal",
+          "nombre": "Informe de evaluación",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "10 jun 2026",
+          "fechaISO": "2026-06-10",
+          "aviso": "Informe Registrado · 10 jun 2026",
+          "icon": "clipboard",
+          "badge": "Informe Registrado"
+        },
+        {
+          "id": "resolucion_hcc",
+          "nombre": "Calificación",
+          "estado": "actual",
+          "estadoLabel": "En curso",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "En curso: Calificación por áreas",
+          "icon": "shield",
+          "badge": "Calificación Registrada"
+        },
+        {
+          "id": "acta_lectura",
+          "nombre": "Acta de titulación",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "file-text",
+          "badge": "Titulado"
+        },
+        {
+          "id": "reporte",
+          "nombre": "Reporte y titulación",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "file-text",
+          "badge": "Reporte"
+        }
+      ],
+      "pasoActual": {
+        "id": "resolucion_hcc",
+        "nombre": "Calificación",
+        "titulo": "Informe de evaluación registrado",
+        "detalle": "El tribunal emitió su informe.",
+        "siguiente": "Calificación por áreas",
+        "tipo": "info",
+        "icon": "clock",
+        "etiqueta": "En curso",
+        "indice": 4,
+        "total": 6
+      }
+    },
+    {
+      "tramiteId": 9002,
+      "modalidad": "Examen de Grado",
+      "modalidadIcono": "clipboard",
+      "estudiante": {
+        "nombres": "Carlos Andrés",
+        "apellidos": "Rojas Vega",
+        "registro_universitario": "2019-54321",
+        "ci": "7654321"
+      },
+      "porcentaje": 38,
+      "estadoGlobal": {
+        "clave": "observado",
+        "label": "Observado",
+        "icon": "alert-triangle"
+      },
+      "pasos": [
+        {
+          "id": "verificacion_intentos",
+          "nombre": "Inscripción y verificación",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "01 oct 2026",
+          "fechaISO": "2026-10-01",
+          "aviso": "Solicitud Verificada · 01 oct 2026",
+          "icon": "clipboard",
+          "badge": "Solicitud Verificada"
+        },
+        {
+          "id": "habilitacion_examen",
+          "nombre": "Habilitación",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "03 oct 2026",
+          "fechaISO": "2026-10-03",
+          "aviso": "Estudiante Habilitado · 03 oct 2026",
+          "icon": "shield",
+          "badge": "Estudiante Habilitado"
+        },
+        {
+          "id": "sorteo_teorico",
+          "nombre": "Examen teórico",
+          "estado": "observado",
+          "estadoLabel": "Observado",
+          "fecha": "10 oct 2026",
+          "fechaISO": "2026-10-10",
+          "aviso": "No aprobaste este examen. Puedes reabrir tu trámite para rendir un nuevo intento.",
+          "icon": "calendar",
+          "badge": "Examen Teórico"
+        },
+        {
+          "id": "resolucion_resultado_teorico",
+          "nombre": "Resolución del teórico",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "file-text",
+          "badge": "Resultado Teórico Aprobado"
+        },
+        {
+          "id": "sorteo_especialidad",
+          "nombre": "Examen de especialidad",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "award",
+          "badge": "Examen de Especialidad"
+        },
+        {
+          "id": "resolucion_asignacion_notas",
+          "nombre": "Resolución de notas",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "file-text",
+          "badge": "Asignación de Notas Habilitada"
+        },
+        {
+          "id": "asignacion_notas",
+          "nombre": "Calificación final",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "file-text",
+          "badge": "Notas Asignadas"
+        },
+        {
+          "id": "reporte",
+          "nombre": "Reporte y titulación",
+          "estado": "pendiente",
+          "estadoLabel": "Pendiente",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "Aún no inicia. Se habilitará cuando se complete el paso anterior.",
+          "icon": "file-text",
+          "badge": "Estudiante Titulado"
+        }
+      ],
+      "pasoActual": {
+        "id": "sorteo_teorico",
+        "nombre": "Examen teórico",
+        "titulo": "Reapertura de tu examen",
+        "detalle": "Reprobaste uno o ambos exámenes.",
+        "siguiente": "Reapertura del examen para rendir un nuevo intento",
+        "tipo": "error",
+        "icon": "alert-triangle",
+        "etiqueta": "Acción tuya",
+        "indice": 3,
+        "total": 8
+      }
+    }
+  ]
+}

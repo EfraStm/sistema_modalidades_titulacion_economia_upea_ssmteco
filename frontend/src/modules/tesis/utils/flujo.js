@@ -18,7 +18,7 @@ export const MODALIDAD = 'Tesis de Grado';
 /** Fases del flujo de Tesis, en el orden de los módulos que guarda Kardex. */
 export const FASES_TESIS = [
   { id: 'solicitud', label: 'Solicitud', icon: 'file-text', estados: ['solicitud_presentada'] },
-  { id: 'consejo', label: 'HCC', icon: 'shield', estados: ['pendiente_concejo_universitario', 'perfil_aprobado', 'perfil_rechazado'] },
+  { id: 'consejo', label: 'Revisión', icon: 'shield', estados: ['pendiente_concejo_universitario', 'perfil_aprobado', 'perfil_rechazado'] },
   { id: 'investigacion', label: 'Tema y Tutor', icon: 'book', estados: ['tutor_asignado', 'tema_aprobado', 'investigacion_en_desarrollo', 'documento_final_presentado'] },
   { id: 'revision', label: 'Tribunal Revisor', icon: 'eye', estados: ['tribunal_asignado', 'comision_revisora', 'suficiente', 'insuficiente'] },
   { id: 'defensa', label: 'Defensa', icon: 'award', estados: ['titulado', 'reprobado', 'solicitud_fecha_defensa', 'defensa_programada', 'defensa_en_curso', 'defensa_aprobada', 'correcciones_90_dias', 'aprobado'] },

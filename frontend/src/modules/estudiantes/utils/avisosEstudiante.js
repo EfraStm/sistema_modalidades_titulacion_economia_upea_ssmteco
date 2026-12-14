@@ -82,6 +82,9 @@ export const ESTILOS_AVISO = {
 function crearAviso(tipo, { id, titulo, descripcion, detalles = [], icon = 'info', etiqueta = '', modulo = '', siguiente = '' }) {
   return {
     id,
+    // Tipo semántico del aviso (error, warning, info, success). Lo usa la
+    // vista de seguimiento para elegir el tono sin depender del icono.
+    tipo,
     titulo,
     descripcion,
     detalles: detalles.filter(Boolean),
@@ -156,6 +159,20 @@ function moduloDeEstadoTitulacion(estado, config) {
   return modulo[estado] || '';
 }
 
+/** Módulo del flujo de Excelencia donde está el trámite según su estado. */
+function moduloDeEstadoExcelencia(estado) {
+  const modulo = {
+    solicitud_presentada: 'inicio_tramite',
+    tribunal_designado: 'designacion_tribunal',
+    informe_tribunal_registrado: 'informe_tribunal',
+    resolucion_hcc_registrada: 'resolucion_hcc',
+    acta_lectura_registrada: 'acta_lectura',
+    titulado: 'reporte',
+  };
+
+  return modulo[estado] || '';
+}
+
 /**
  * Acción del flujo en la que debe mostrarse el aviso.
  *
@@ -164,6 +181,8 @@ function moduloDeEstadoTitulacion(estado, config) {
  *   siguiente paso del flujo.
  * - Si el siguiente paso es del estudiante, se ancla a la última acción que
  *   KARDEX ejecutó (no hay un módulo propio para la acción del estudiante).
+ * - Tesis y Excelencia describen el estado alcanzado, por lo que el aviso se
+ *   ancla al módulo de ese estado y no al que queda pendiente.
  */
 function moduloAviso(tramite, info) {
   let modulos;
@@ -175,6 +194,9 @@ function moduloAviso(tramite, info) {
   } else if (esFlujoExcelencia(tramite)) {
     modulos = modulosExcelencia(tramite);
     indice = proximoExcelencia(tramite);
+
+    const moduloEstado = moduloDeEstadoExcelencia(tramite.estado_actual);
+    if (moduloEstado && modulos.some((m) => m.id === moduloEstado)) return moduloEstado;
   } else {
     const config = configDeTramite(tramite);
     if (!config) return '';
@@ -239,7 +261,7 @@ const DESCRIPCIONES_EVENTO_TESIS = crearDescripciones('tesis', 'perfil de tesis'
 
 /** Título corto del evento que registró KARDEX. */
 const ETIQUETAS_EVENTO_TESIS = {
-  pendiente_concejo_universitario: 'Perfil remitido al HCC',
+  pendiente_concejo_universitario: 'Perfil remitido para revisión',
   perfil_aprobado: 'Perfil de Tesis aprobado',
   perfil_rechazado: 'Perfil de Tesis observado',
   tutor_asignado: 'Tema aprobado y tutor designado',

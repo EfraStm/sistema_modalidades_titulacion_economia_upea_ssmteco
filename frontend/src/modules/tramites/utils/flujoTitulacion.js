@@ -509,7 +509,7 @@ function camposDeModulo(config, moduloId, datos, tramite) {
 
 const BADGE_PERFIL_POR_ESTADO = {
   solicitud_presentada: 'Perfil Presentado',
-  pendiente_concejo_universitario: 'Perfil Remitido a HCC',
+  pendiente_concejo_universitario: 'Perfil remitido para revisión',
   perfil_rechazado: 'Perfil Rechazado',
   perfil_aprobado: 'Perfil Aprobado',
 };

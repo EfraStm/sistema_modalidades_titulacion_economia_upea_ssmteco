@@ -66,13 +66,13 @@ function mensajesTitulacion(config) {
       'Verificación de documentos y título',
       'Tu solicitud está en revisión. Puedes corregir el título y los PDF mientras tanto.',
       ACCION_KARDEX,
-      'Remisión del perfil al HCC',
+      'Revisión del perfil',
     ),
     pendiente_concejo_universitario: mensaje(
-      'Perfil remitido al HCC',
-      `Tu ${p} está pendiente de la resolución del HCC.`,
+      'Perfil en revisión',
+      `Tu ${p} está en revisión para la aprobación del tema.`,
       ACCION_KARDEX,
-      'Resolución del HCC y designación del tutor',
+      'Aprobación del tema y designación del tutor',
     ),
     perfil_rechazado: mensaje(
       'Perfil observado',
@@ -81,14 +81,14 @@ function mensajesTitulacion(config) {
       `Corregir y volver a presentar tu ${p} con un título de ${t} distinto al observado`,
     ),
     perfil_aprobado: mensaje(
-      'Perfil aprobado por el HCC',
+      'Perfil aprobado',
       `Tu ${p} fue aprobado.`,
       ACCION_KARDEX,
       'Designación del tutor y aprobación del tema',
     ),
     tutor_asignado: mensaje(
       'Tema aprobado y tutor designado',
-      'El tema fue aprobado con la Resolución del HCC y se designó tu tutor.',
+      'El tema fue aprobado y se designó tu tutor.',
       ACCION_KARDEX,
       'Nota de suficiencia del tutor',
     ),
@@ -214,14 +214,14 @@ function mensajesTitulacion(config) {
 function mensajesTesis() {
   return {
     pendiente_concejo_universitario: mensaje(
-      'Perfil remitido al HCC',
-      'Tu perfil de tésis está pendiente de la resolución del HCC.',
+      'Perfil en revisión',
+      'Tu perfil de tesis está en revisión para la aprobación del tema.',
       ACCION_KARDEX,
-      'Resolución del HCC y designación del tutor',
+      'Aprobación del tema y designación del tutor',
     ),
     tutor_asignado: mensaje(
       'Tema aprobado y tutor designado',
-      'El tema fue aprobado con la Resolución del HCC y se designó tu tutor.',
+      'El tema fue aprobado y se designó tu tutor.',
       ACCION_KARDEX,
       'Nota de suficiencia del tutor',
     ),
