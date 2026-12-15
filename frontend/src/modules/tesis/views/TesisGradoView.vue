@@ -94,7 +94,7 @@
 
               <form @submit.prevent="enviarSolicitud" class="mt-7 grid sm:grid-cols-2 gap-5">
                 <div class="sm:col-span-2">
-                  <label class="label" for="titulo-tesis">Título de tesis de grado · obligatorio</label>
+                  <label class="label" for="titulo-tesis">Título de tesis de grado <span style="color: #dc2626;">*</span>(obligatorio)</label>
                   <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                       <AppIcon name="file-text" :size="18" />

@@ -32,6 +32,28 @@
           </div>
           <AppIcon name="chevron-right" :size="18" class="text-slate-500 group-hover:text-orange-400 transition-colors" />
         </button>
+
+        <button class="card group flex items-center gap-4 p-5 text-left hover:ring-2 hover:ring-orange-500/40 transition-all duration-200" @click="irATramitesEnProceso">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-orange-300 shrink-0 group-hover:bg-orange-500/20 transition-colors">
+            <AppIcon name="folder" :size="24" />
+          </div>
+          <div class="flex-1">
+            <p class="font-extrabold text-white group-hover:text-orange-300 transition-colors">TRÁMITES EN PROCESO</p>
+            <p class="text-xs text-slate-400 mt-0.5">Consulta y gestiona los trámites de titulación activos.</p>
+          </div>
+          <AppIcon name="chevron-right" :size="18" class="text-slate-500 group-hover:text-orange-400 transition-colors" />
+        </button>
+
+        <button class="card group flex items-center gap-4 p-5 text-left hover:ring-2 hover:ring-orange-500/40 transition-all duration-200" @click="irATramitesConcluidos">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-orange-300 shrink-0 group-hover:bg-orange-500/20 transition-colors">
+            <AppIcon name="check-circle" :size="24" />
+          </div>
+          <div class="flex-1">
+            <p class="font-extrabold text-white group-hover:text-orange-300 transition-colors">TRÁMITES CONCLUIDOS</p>
+            <p class="text-xs text-slate-400 mt-0.5">Revisa el historial de trámites que finalizaron su flujo.</p>
+          </div>
+          <AppIcon name="chevron-right" :size="18" class="text-slate-500 group-hover:text-orange-400 transition-colors" />
+        </button>
       </div>
     </div>
 
@@ -441,6 +463,7 @@
 // datos de contacto) y dar de baja usuarios. La "Alta Manual" cubre roles de
 // gestión que no son estudiantes.
 import { ref, computed, onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { usuariosService } from '../services/usuarios';
 import { estudianteService } from '@/modules/estudiantes/services/estudiantes';
 import { rolLabel, ROLE_LABELS } from '@/core/roles';
@@ -454,6 +477,7 @@ import { EstadisticasModalidades } from '@/modules/tramites';
 import UiModal from '@/ui/UiModal.vue';
 import EmptyState from '@/ui/EmptyState.vue';
 
+const router = useRouter();
 const toastStore = useToastStore();
 
 // Estado de la matriz de usuarios y de la UI.
@@ -588,6 +612,15 @@ const alternarEstado = async (user) => {
   } finally {
     cambiandoEstadoId.value = null;
   }
+};
+
+// ---------- Accesos a la gestión de trámites ----------
+const irATramitesEnProceso = () => {
+  router.push({ name: 'RevisionKardex' });
+};
+
+const irATramitesConcluidos = () => {
+  router.push({ name: 'RevisionKardexConcluidos' });
 };
 
 // ---------- CREAR ESTUDIANTE ----------

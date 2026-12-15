@@ -1,6 +1,6 @@
 ﻿<template>
   <div class="space-y-5">
-    <!-- Resumen del trÃ¡mite + barra de progreso -->
+    <!-- Resumen del trámite + barra de progreso -->
     <div class="card p-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -43,7 +43,7 @@
           </div>
           <div>
             <h4 class="font-bold text-white uppercase">Solicitud Presentada</h4>
-            <p class="text-xs text-slate-400">Punto de partida del flujo de titulaciÃ³n</p>
+            <p class="text-xs text-slate-400">Punto de partida del flujo de titulación</p>
           </div>
         </div>
         <span
@@ -54,7 +54,7 @@
         </span>
       </div>
       <p v-if="fechaInicio" class="mt-3 text-xs text-slate-400">
-        TrÃ¡mite presentado el <span class="font-semibold text-slate-300">{{ fechaInicio }}</span>
+        Trámite presentado el <span class="font-semibold text-slate-300">{{ fechaInicio }}</span>
       </p>
     </div>
 
@@ -208,7 +208,7 @@
       </template>
     </div>
 
-    <!-- Acta de reprobaciÃ³n (Ã¡rea imprimible fuera de pantalla, PDF en navegador) -->
+    <!-- Acta de reprobación (área imprimible fuera de pantalla, PDF en navegador) -->
     <ActaReprobacionDefensa ref="actaReprobacion" :tramite="tramiteActa || tramite" :defensa="defensaActa" />
   </div>
 </template>
@@ -262,8 +262,8 @@ const actaReprobacion = ref(null);
 // Datos de la defensa reprobada con la que se emite el acta en PDF.
 const defensaActa = ref(null);
 
-// TrÃ¡mite actualizado con el que se emite el acta en PDF (incluye el
-// historial con la reprobaciÃ³n reciÃ©n registrada).
+// Trámite actualizado con el que se emite el acta en PDF (incluye el
+// historial con la reprobación reción registrada).
 const tramiteActa = ref(null);
 
 const estudiante = computed(() => props.tramite?.estudiante || {});
@@ -271,14 +271,14 @@ const estadoBadge = computed(() => estadoBadgeTitulacion(props.tramite));
 const progreso = computed(() => pctTitulacion(props.tramite));
 const proximoPendiente = computed(() => proximoModuloPendiente(props.tramite));
 
-// ConfiguraciÃ³n de la modalidad del trÃ¡mite (Tesis de Grado, Trabajo Dirigido):
-// define el mÃ³dulo de perfil, sus documentos y sus textos.
+// Configuración de la modalidad del trámite (Tesis de Grado, Trabajo Dirigido):
+// define el módulo de perfil, sus documentos y sus textos.
 const config = computed(() => configDeTramite(props.tramite));
 
-// Una vez remitido, el mÃ³dulo 1 queda solo para consulta: el HCC gestiona el tema y el tutor.
+// Una vez remitido, el módulo 1 queda solo para consulta: el HCC gestiona el tema y el tutor.
 const perfilRemitido = computed(() => props.tramite?.estado_actual === 'pendiente_concejo_universitario');
 
-// Motivo y observaciÃ³n del Ãºltimo rechazo del perfil (los ve el estudiante).
+// Motivo y observación del último rechazo del perfil (los ve el estudiante).
 const rechazoPerfil = computed(() => rechazoPerfilDe(props.tramite));
 
 const tituloPerfilTramite = computed(() => tituloPerfil(props.tramite));
@@ -353,18 +353,18 @@ async function guardar(moduloId, datos, archivos = {}) {
   if (actualizado) {
     if (moduloId === 'defensa' && defensaReprobada(datos)) {
       toastStore.warning(
-        `Defensa REPROBADA con ${datos.nota_final} puntos (mÃ­nimo ${NOTA_MINIMA_DEFENSA}). `
-        + 'El flujo de titulaciÃ³n terminÃ³; el estudiante deberÃ¡ volver a solicitar la '
-        + 'modalidad de graduaciÃ³n.',
+        `Defensa REPROBADA con ${datos.nota_final} puntos (mínimo ${NOTA_MINIMA_DEFENSA}). `
+        + 'El flujo de titulación terminó; el estudiante deberá¡ volver a solicitar la '
+        + 'modalidad de graduación.',
         7000,
       );
       defensaActa.value = { ...(actualizado?.hitos?.modulos?.defensa || {}), ...datos };
       tramiteActa.value = actualizado;
       const generada = await actaReprobacion.value?.generar();
       if (generada) {
-        toastStore.success('Acta de reprobaciÃ³n de defensa descargada en PDF.');
+        toastStore.success('Acta de reprobación de defensa descargada en PDF.');
       } else {
-        toastStore.error('No se pudo generar el acta de reprobaciÃ³n PDF.');
+        toastStore.error('No se pudo generar el acta de reprobación PDF.');
       }
       editandoId.value = null;
       emit('guardado', actualizado);
@@ -383,7 +383,7 @@ async function guardar(moduloId, datos, archivos = {}) {
         : defensaFinalizada
           ? `¡Felicidades! Usted concluyó con satisfacción la titulación en la modalidad ${config.value?.nombre || 'de titulación'}.`
         : moduloId === 'aprobacion_tema' && Number(datos.paso) === 2
-          ? 'Designaci�n del tutor registrada.'
+          ? 'Designación del tutor registrada.'
           : moduloId === 'aprobacion_tema' && Number(datos.paso) === 3
             ? 'Datos actualizados.'
             : datos.accion === 'remitir'
@@ -401,16 +401,16 @@ async function guardar(moduloId, datos, archivos = {}) {
   }
 }
 
-/** Â¿La nota de la defensa registrada reproba (por debajo del mÃ­nimo)? */
+/** ¿La nota de la defensa registrada reproba (por debajo del mí­nimo)? */
 function defensaReprobada(datos) {
   const nota = Number(datos?.nota_final);
   return !Number.isNaN(nota) && nota < NOTA_MINIMA_DEFENSA;
 }
 
-// VerificaciÃ³n de unicidad disparada desde el resumen del postulante.
+// Verificaciónn de unicidad disparada desde el resumen del postulante.
 function verificarTituloPerfil() {
-  // El ref vive dentro de un v-for: puede llegar como instancia Ãºnica o como
-  // arreglo segÃºn how Vue lo collecting (se toma la primera de ambas formas).
+  // El ref vive dentro de un v-for: puede llegar como instancia única o como
+  // arreglo según how Vue lo collecting (se toma la primera de ambas formas).
   const referencia = moduloPerfil.value;
   const instancia = Array.isArray(referencia) ? referencia[0] : referencia;
   instancia?.verificarTitulo?.();

@@ -16,8 +16,8 @@
                 <input
                   v-model="buscar"
                   class="input pl-9 md:w-72"
-                  placeholder="Buscar por C.I. o R.U."
-                  aria-label="Buscar por C.I. o R.U."
+                  placeholder="Buscar por C.I./R.U."
+                  aria-label="Buscar por C.I./R.U."
                 />
               </div>
             </div>
