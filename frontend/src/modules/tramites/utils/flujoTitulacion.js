@@ -193,7 +193,7 @@ export function modulosDe(config) {
       estado: 'titulado',
       pct: 100,
       icon: 'award',
-      badge: 'Titulado',
+      badge: 'Concluido',
     },
   ];
 }

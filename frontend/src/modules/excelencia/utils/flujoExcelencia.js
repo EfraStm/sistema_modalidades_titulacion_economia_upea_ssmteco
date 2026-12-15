@@ -59,7 +59,7 @@ export const MODULOS_FLUJO_EXCELENCIA = [
     estado: 'titulado',
     pct: 100,
     icon: 'file-text',
-    badge: 'Titulado',
+    badge: 'Concluido',
   },
   {
     id: 'reporte',

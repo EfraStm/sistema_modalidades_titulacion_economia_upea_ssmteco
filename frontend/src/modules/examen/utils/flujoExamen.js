@@ -111,7 +111,7 @@ export const MODULOS_FLUJO_EXAMEN = [
     estado: 'titulado',
     pct: 100,
     icon: 'file-text',
-    badge: 'Estudiante Titulado',
+    badge: 'Concluido',
   },
 ];
 

@@ -117,6 +117,7 @@ export function etiquetaDocumento(tipo) {
  * @returns {string} Etiqueta formateada para mostrar al usuario.
  */
 export function formatoEstado(nombre) {
+  if (nombre === 'titulado') return 'Concluido';
   return String(nombre || '')
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (l) => l.toUpperCase());

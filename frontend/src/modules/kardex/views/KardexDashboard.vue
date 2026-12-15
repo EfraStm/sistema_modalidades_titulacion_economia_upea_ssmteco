@@ -147,14 +147,11 @@ const abierto = ref(false);
 // lateral; el área de contenido usa el tema claro `light-theme` (ver main.css).
 
 // Los módulos del dashboard (barra lateral) con su destino y color.
-// El primer ítem es el panel general (estadísticas); el resto, los 5 módulos.
+// Las cuatro modalidades se agrupan en una sola entrada general de gestión.
 const modulos = [
     { to: '/kardex', label: 'Panel General', icono: 'dash-grid' },
     { to: '/kardex/postulante', label: 'Registro de Postulante', icono: 'user-plus' },
-    { to: '/kardex/tesis', label: 'Tesis de Grado', icono: 'book' },
-    { to: '/kardex/examen', label: 'Examen de Grado', icono: 'graduation' },
-    { to: '/kardex/trabajo-dirigido', label: 'Trabajo Dirigido', icono: 'folder' },
-    { to: '/kardex/excelencia-academica', label: 'Excelencia Academica', icono: 'award' }, 
+    { to: '/kardex/tramites', label: 'GESTIÓN DE TRÁMITES', icono: 'folder' },
     { to: '/kardex/reporte', label: 'Reporte de Modalidad', icono: 'chart' },
 ];
 

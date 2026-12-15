@@ -3,7 +3,7 @@
     <div class="flex justify-between text-xs text-slate-400 mb-1.5">
       <span class="font-semibold">Solicitud inicial</span>
       <span class="font-bold text-orange-300 text-sm">{{ progreso }}%</span>
-      <span class="font-semibold">Titulado</span>
+      <span class="font-semibold">Concluido</span>
     </div>
     <ProgressBar :value="progreso" :bar-class="tone.bar" />
 

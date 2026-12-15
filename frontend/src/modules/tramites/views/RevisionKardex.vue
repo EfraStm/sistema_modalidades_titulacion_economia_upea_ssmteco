@@ -2,17 +2,6 @@
   <AppShell title="Trámites de Titulación" :subtitle="subtituloVista" theme="light">
     <BackToAdminButton class="mb-4" />
 
-    <div id="seccion-estadisticas" class="scroll-mt-28">
-      <div v-if="!soloConcluidos" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard variant="light" label="Trámites en Proceso" :value="tramitesStore.tramitesPendientes.length" icon="folder" tone="amber" />
-        <StatCard variant="light" label="Documentos por Revisar" :value="porRevisar.length" icon="inbox" tone="orange" sublabel="Estado: solicitud presentada" />
-        <StatCard variant="light" label="Con Tutor Asignado" :value="conTutor.length" icon="user-check" tone="rose" />
-        <StatCard variant="light" label="Sin Tutor" :value="sinTutor.length" icon="info" tone="amber" />
-      </div>
-
-      <EstadisticasModalidades />
-    </div>
-
     <div id="seccion-busqueda" class="scroll-mt-28 card overflow-hidden mb-6">
           <div class="flex flex-wrap items-center gap-3 p-5 border-b border-white/10">
             <div>
@@ -27,7 +16,7 @@
                 <input
                   v-model="buscar"
                   class="input pl-9 md:w-72"
-                  placeholder="Buscar por C.I., R.U. o nombre..."
+                  placeholder="Buscar por C.I. o R.U."
                   aria-label="Buscar por C.I. o R.U."
                 />
               </div>
@@ -61,7 +50,14 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-white/5">
-                  <tr v-for="tramite in filtrados" :key="tramite.id_tramite" class="hover:bg-white/5 transition">
+                  <tr
+                    v-for="tramite in filtrados"
+                    :key="tramite.id_tramite"
+                    class="hover:bg-white/5 transition cursor-pointer"
+                    tabindex="0"
+                    @click="irASeguimiento(tramite)"
+                    @keydown.enter.self="irASeguimiento(tramite)"
+                  >
                     <td class="td">
                       <p class="font-bold text-orange-300">{{ tramite.modalidad.nombre }}</p>
                       <p class="text-xs text-slate-400">#{{ tramite.id_tramite }}</p>
@@ -81,18 +77,18 @@
                     <td class="td">
                       <div class="flex justify-end gap-2 whitespace-nowrap">
                         <button v-if="esGestion && tramite.estado_actual === 'solicitud_presentada'"
-                                class="btn-primary px-3 py-2 text-xs" @click="abrirAprobar(tramite)">
+                                class="btn-primary px-3 py-2 text-xs" @click.stop="abrirAprobar(tramite)">
                           <AppIcon name="check" :size="14" />
                           Aprobar
                         </button>
                         <button v-if="esGestion && tramite.estado_actual === 'solicitud_presentada'"
-                                class="btn-rose px-3 py-2 text-xs" @click="abrirRechazo(tramite)">
+                                class="btn-rose px-3 py-2 text-xs" @click.stop="abrirRechazo(tramite)">
                           <AppIcon name="x" :size="14" />
                           Rechazar
                         </button>
-                        <button class="btn-warm px-3 py-2 text-xs" @click="gestionar(tramite)">
+                        <button class="btn-warm px-3 py-2 text-xs" @click.stop="irASeguimiento(tramite)">
                           <AppIcon name="chevron-right" :size="14" />
-                          Ver / Gestionar
+                          Ver seguimiento
                         </button>
                       </div>
                     </td>
@@ -145,9 +141,10 @@
 // Muestra métricas, estadísticas por modalidad y el listado filtrable de
 // solicitudes en proceso, permitiendo aprobar/rechazar la documentación inicial
 // y acceder a la gestión completa de cada trámite.
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/modules/auth';
+import { rutaKardexDeModalidad } from '@/modules/kardex';
 import { useTramitesStore } from '../stores/tramites';
 import { useToastStore } from '@/core/stores/toast';
 import { etiquetaDocumento } from '../utils/estados';
@@ -159,8 +156,6 @@ import AppIcon from '@/ui/AppIcon.vue';
 import BackToAdminButton from '@/ui/BackToAdminButton.vue';
 import Avatar from '@/ui/Avatar.vue';
 import EstadoBadge from '../components/EstadoBadge.vue';
-import StatCard from '@/ui/StatCard.vue';
-import EstadisticasModalidades from '../components/EstadisticasModalidades.vue';
 import ProgressBar from '@/ui/ProgressBar.vue';
 import EmptyState from '@/ui/EmptyState.vue';
 import UiModal from '@/ui/UiModal.vue';
@@ -202,11 +197,6 @@ const subtituloVista = computed(() =>
     : 'Revisión y gestión de solicitudes en proceso'
 );
 
-// Subconjuntos útiles para las tarjetas de métricas.
-const porRevisar = computed(() => tramitesStore.tramitesPendientes.filter((t) => t.estado_actual === 'solicitud_presentada'));
-const conTutor = computed(() => tramitesStore.tramitesPendientes.filter((t) => t.tutor));
-const sinTutor = computed(() => tramitesStore.tramitesPendientes.filter((t) => !t.tutor));
-
 // Lista base según la pestaña visible (pendientes o concluidos).
 const listaActual = computed(() =>
   tab.value === 'concluidos' ? tramitesStore.tramitesConcluidos : tramitesStore.tramitesPendientes
@@ -218,19 +208,14 @@ const resumenes = computed(() => new Map(
 ));
 const resumen = (tramite) => resumenes.value.get(tramite.id_tramite);
 
-// Filtra los trámites por estudiante, C.I., R.U., modalidad o estado.
+// Filtra los trámites existentes en tiempo real solo por C.I. o R.U.
 const filtrados = computed(() => {
   const q = buscar.value.toLowerCase().trim();
   if (!q) return listaActual.value;
   return listaActual.value.filter((t) => {
-    const estudiante = `${t.estudiante?.user?.nombres || ''} ${t.estudiante?.user?.apellidos || ''}`.toLowerCase();
     const ci = String(t.estudiante?.ci || '').toLowerCase();
     const ru = String(t.estudiante?.registro_universitario || '').toLowerCase();
-    return estudiante.includes(q)
-      || ci.includes(q)
-      || ru.includes(q)
-      || String(t.modalidad?.nombre || '').toLowerCase().includes(q)
-      || String(t.estado_actual || '').toLowerCase().includes(q);
+    return ci.includes(q) || ru.includes(q);
   });
 });
 
@@ -249,13 +234,13 @@ const estadoVacio = computed(() => {
   };
 });
 
-// Carga la lista de la pestaña indicada con el filtro de C.I./R.U./nombre.
-const cargarTab = async (pestana, q = '') => {
+// Carga la lista de la pestaña indicada; el filtrado por C.I./R.U. es local.
+const cargarTab = async (pestana) => {
   const esConcluidos = pestana === 'concluidos';
   cargando.value = true;
   try {
-    if (esConcluidos) await tramitesStore.cargarConcluidos(true, q);
-    else await tramitesStore.cargarPendientes(true, q);
+    if (esConcluidos) await tramitesStore.cargarConcluidos(true);
+    else await tramitesStore.cargarPendientes(true);
   } catch (error) {
     toastStore.error('No se pudieron cargar los trámites: ' + (error.response?.data?.message || 'Error del servidor'));
     if (esConcluidos) tramitesStore.tramitesConcluidos = [];
@@ -265,26 +250,26 @@ const cargarTab = async (pestana, q = '') => {
   }
 };
 
-// Aplica el filtro en el servidor con un pequeño retraso para no consultar en
-// cada tecla; el filtrado local sigue respondiendo de inmediato.
-let temporizadorBusqueda = null;
-watch(buscar, (valor) => {
-  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
-  temporizadorBusqueda = setTimeout(() => {
-    cargarTab(tab.value, valor);
-  }, 300);
-});
-
 onMounted(async () => {
-  await cargarTab(tab.value, '');
+  await cargarTab(tab.value);
 });
 
-onUnmounted(() => {
-  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
-});
+/**
+ * Abre la vista de seguimiento existente que corresponde a la modalidad del
+ * trámite (Tesis, Trabajo Dirigido, Examen o Excelencia), filtrando por el
+ * C.I./R.U. del estudiante igual que el acceso desde el panel general.
+ */
+const irASeguimiento = (tramite) => {
+  const nombreRuta = rutaKardexDeModalidad(tramite?.modalidad?.nombre);
+  const identificador = String(
+    tramite?.estudiante?.ci || tramite?.estudiante?.registro_universitario || '',
+  ).trim();
 
-/** Navega a la gestión del trámite indicado. */
-const gestionar = (tramite) => {
+  if (nombreRuta && identificador) {
+    router.push({ name: nombreRuta, query: { identificador } });
+    return;
+  }
+
   router.push({ name: 'GestionTramite', params: { id: tramite.id_tramite } });
 };
 
