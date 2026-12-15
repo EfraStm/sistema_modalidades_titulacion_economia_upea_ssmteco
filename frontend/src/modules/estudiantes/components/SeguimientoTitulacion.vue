@@ -163,6 +163,19 @@
             <p class="mt-1.5 text-xs leading-relaxed" :class="presentacion(paso).aviso">
               {{ paso.aviso }}
             </p>
+
+            <!-- Encabezados de las acciones registradas por Kardex en la etapa
+                 de defensa; el detalle se consulta en "Ver detalle del trámite". -->
+            <ul v-if="paso.acciones?.length" class="mt-3 flex flex-wrap gap-1.5">
+              <li
+                v-for="accion in paso.acciones"
+                :key="accion"
+                class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300"
+              >
+                <AppIcon name="check" :size="11" />
+                {{ accion }}
+              </li>
+            </ul>
           </div>
         </li>
       </ol>

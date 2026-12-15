@@ -437,6 +437,30 @@ export function resumenSeguimiento(tramite) {
         || (esFlujoExamen(tramite) ? observacionDeExamen(tramite) : ''))
       : '';
 
+    // En Tesis de Grado y Trabajo Dirigido la etapa de defensa muestra los
+    // encabezados de las acciones registradas por Kardex. La fecha de defensa
+    // y la nota final incluyen su dato para que el estudiante sepa cuándo se
+    // presenta y su resultado; el resto del detalle queda en "Ver detalle del
+    // trámite".
+    const ACCIONES_DEFENSA = [
+      { etiqueta: 'Resolución HCC de aprobación' },
+      { etiqueta: 'Empastados y CD' },
+      { etiqueta: 'Fecha de defensa', incluirValor: true },
+      { etiqueta: 'Nota final', incluirValor: true },
+    ];
+    const campos = configDeTramite(tramite) && act.id === 'defensa'
+      ? (act.campos || [])
+      : [];
+    const acciones = ACCIONES_DEFENSA
+      .map(({ etiqueta, incluirValor }) => {
+        const campo = campos.find((item) => item.etiqueta === etiqueta);
+        if (!campo) return '';
+        return incluirValor && campo.valor !== undefined && campo.valor !== null && campo.valor !== ''
+          ? `${etiqueta}: ${campo.valor}`
+          : etiqueta;
+      })
+      .filter(Boolean);
+
     return {
       id: act.id,
       nombre: nombrePaso(modalidad, act),
@@ -447,6 +471,7 @@ export function resumenSeguimiento(tramite) {
       aviso: avisoDePaso({ tramite, estadoPaso, act, fecha, aviso, observacion }),
       icon: act.icon || 'file-text',
       badge: act.badge || '',
+      acciones,
     };
   });
 

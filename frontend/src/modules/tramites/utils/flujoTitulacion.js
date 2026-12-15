@@ -538,7 +538,14 @@ function fechaDeModulo(tramite, estado) {
  * @returns {Array<{etiqueta:string, valor:*}>} Filas con la actualización del módulo.
  */
 function camposDeModulo(config, moduloId, datos, tramite) {
-  if (!datos) return [];
+  if (!datos) {
+    // La fecha de defensa puede programarse desde la transición del trámite
+    // (hitos.fecha_defensa) sin que existan aún datos del módulo de defensa.
+    if (moduloId === 'defensa' && tramite?.hitos?.fecha_defensa) {
+      return [{ etiqueta: 'Fecha de defensa', valor: fechaLegible(tramite.hitos.fecha_defensa) }];
+    }
+    return [];
+  }
 
   switch (moduloId) {
     case config.moduloPerfil:
@@ -622,7 +629,10 @@ function camposDeModulo(config, moduloId, datos, tramite) {
           etiqueta: 'Empastados y CD',
           valor: datos.empastados_cd_entregados ? 'Entregados' : 'Sin confirmar',
         },
-        { etiqueta: 'Fecha de defensa', valor: fechaLegible(datos.fecha_defensa) },
+        {
+          etiqueta: 'Fecha de defensa',
+          valor: fechaLegible(datos.fecha_defensa || tramite?.hitos?.fecha_defensa),
+        },
         { etiqueta: 'Nota final', valor: datos.nota_final },
       ]);
 
