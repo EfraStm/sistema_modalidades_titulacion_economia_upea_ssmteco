@@ -4,11 +4,11 @@
     titulo="Informe de Evaluación del Tribunal"
     descripcion="Seleccione al Tribunal 1 y al Tribunal 2 desde el catálogo de docentes y adjunte el informe de evaluación en PDF."
     icono="clipboard"
-    :completado="completado"
-    :en-progreso="enProgreso"
-    :bloqueado="bloqueado"
+    :completado="completado && !editando"
+    :en-progreso="enProgreso || editando"
+    :bloqueado="bloqueado && !editando"
   >
-    <div v-if="completado" class="space-y-3">
+    <div v-if="completado && !editando" class="space-y-3">
       <div class="grid sm:grid-cols-2 gap-2.5">
         <div v-for="(miembro, clave) in seleccion" :key="clave" class="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5">
           <dt class="dato-label">{{ clave === 'tribunal_1' ? 'Tribunal 1' : 'Tribunal 2' }}</dt>
@@ -55,12 +55,16 @@
       </div>
     </div>
 
-    <div v-else-if="bloqueado" class="aviso-bloqueo">
+    <div v-else-if="bloqueado && !editando" class="aviso-bloqueo">
       <AppIcon name="users" :size="15" />
       Registre la designación del tribunal antes de registrar el informe de evaluación.
     </div>
 
     <form v-else class="space-y-5" @submit.prevent="guardar">
+      <p v-if="editando" class="text-xs font-semibold text-orange-300 flex items-center gap-1.5">
+        <AppIcon name="pencil" :size="14" />
+        Editando información y documentos ya registrados.
+      </p>
       <div class="grid sm:grid-cols-2 gap-3">
         <div>
           <label class="label" for="excelencia-tribunal-1">Tribunal 1</label>
@@ -128,7 +132,7 @@
       <div>
         <label class="label" for="excelencia-informe-tribunal">
           Informe de evaluación
-          <span class="text-slate-500 font-normal normal-case">(PDF opcional)</span>
+          <span class="text-slate-500 font-normal normal-case">(PDF)</span>
         </label>
         <label
           :class="[
@@ -142,7 +146,7 @@
               :size="18"
               :class="archivo ? 'text-emerald-400 shrink-0' : 'shrink-0'"
             />
-            <span class="truncate">{{ archivo?.name || 'Seleccione el PDF del informe...' }}</span>
+            <span class="truncate">{{ archivo?.name || (!eliminado && registro?.informe_evaluacion_tribunal?.nombre) || 'Seleccione el PDF del informe...' }}</span>
           </span>
           <input
             id="excelencia-informe-tribunal"
@@ -151,13 +155,27 @@
             class="hidden"
             @change="handleArchivo"
           />
-          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+          <button
+            v-if="archivo || (!eliminado && registro?.informe_evaluacion_tribunal?.nombre)"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+            title="Quitar PDF"
+            aria-label="Quitar PDF"
+            @click.prevent.stop="quitarArchivo"
+          >
+            <AppIcon name="x" :size="14" />
+            Quitar
+          </button>
+          <span
+            v-else
+            class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+          >
             <AppIcon name="plus" :size="14" />
-            Subir
+            Adjuntar
           </span>
         </label>
-        <p v-if="registro?.informe_evaluacion_tribunal?.nombre" class="dato-ayuda mt-1.5">
-          PDF actual: {{ registro.informe_evaluacion_tribunal.nombre }}. Si sube otro, se reemplazará.
+        <p v-if="registro?.informe_evaluacion_tribunal?.nombre && !eliminado" class="dato-ayuda mt-1.5">
+          PDF actual: {{ registro.informe_evaluacion_tribunal.nombre }}. Si adjunta otro, se reemplazará.
         </p>
       </div>
 
@@ -202,7 +220,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import {
   RESULTADOS_EVALUACION,
   nombreDocente,
@@ -218,6 +236,7 @@ const props = defineProps({
   completado: { type: Boolean, default: false },
   enProgreso: { type: Boolean, default: false },
   bloqueado: { type: Boolean, default: false },
+  editando: { type: Boolean, default: false },
   cargando: { type: Boolean, default: false },
   datos: { type: Object, default: null },
   docentes: { type: Array, default: () => [] },
@@ -234,7 +253,18 @@ const form = reactive({
 });
 
 const archivo = ref(null);
+const eliminado = ref(false);
 const errores = ref([]);
+
+function quitarArchivo() {
+  if (archivo.value) {
+    archivo.value = null;
+    return;
+  }
+  if (props.datos?.informe_evaluacion_tribunal?.nombre) {
+    eliminado.value = true;
+  }
+}
 
 const seleccionIds = reactive({
   tribunal_1: props.datos?.tribunal_1?.id_docente ?? props.datos?.tribunal?.[0]?.id_docente ?? null,
@@ -272,13 +302,36 @@ const mismoDocenteSeleccionado = computed(() => {
 });
 
 const resultadoSeleccionado = computed(() =>
-  resultadoEvaluacion(props.completado ? props.datos?.resultado_evaluacion : form.resultado_evaluacion),
+  resultadoEvaluacion(props.completado && !props.editando ? props.datos?.resultado_evaluacion : form.resultado_evaluacion),
 );
 const resultadoCajaTono = computed(() =>
   tonosResultado[resultadoSeleccionado.value?.valor]?.caja || 'border-white/10 bg-white/5 text-slate-300',
 );
 const resultadoTextoTono = computed(() =>
   tonosResultado[resultadoSeleccionado.value?.valor]?.texto || 'text-slate-300',
+);
+
+// Al entrar en modo corrección se rehidrata el formulario con lo registrado y
+// se limpia el archivo elegido para permitir adjuntar otro PDF.
+watch(
+  () => props.editando,
+  (activo) => {
+    if (activo && props.datos) {
+      const t1 = props.datos.tribunal_1 || props.datos.tribunal?.[0] || null;
+      const t2 = props.datos.tribunal_2 || props.datos.tribunal?.[1] || null;
+      form.tribunal_1 = t1 ? { ...t1 } : null;
+      form.tribunal_2 = t2 ? { ...t2 } : null;
+      form.resultado_evaluacion = props.datos.resultado_evaluacion || '';
+      form.observaciones = props.datos.observaciones || '';
+      form.confirmado = true;
+      seleccionIds.tribunal_1 = t1?.id_docente ?? null;
+      seleccionIds.tribunal_2 = t2?.id_docente ?? null;
+    }
+    archivo.value = null;
+    eliminado.value = false;
+    errores.value = [];
+  },
+  { immediate: true },
 );
 
 function docentePorId(id) {
@@ -313,6 +366,7 @@ function handleArchivo(event) {
   }
 
   archivo.value = file;
+  eliminado.value = false;
   errores.value = [];
   event.target.value = '';
 }
@@ -325,6 +379,10 @@ function guardar() {
     confirmado: form.confirmado,
     observaciones: form.observaciones.trim(),
   };
+
+  if (eliminado.value) {
+    datos.eliminar_adjuntos = ['informe_evaluacion_tribunal'];
+  }
 
   const res = validarModulo('informe_tribunal', datos);
 

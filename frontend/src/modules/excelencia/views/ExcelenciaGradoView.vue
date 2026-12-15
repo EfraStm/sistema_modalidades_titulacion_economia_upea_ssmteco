@@ -64,7 +64,7 @@
               <h2 class="text-lg font-extrabold text-white">Solicitud de Excelencia Académica</h2>
               <p class="text-sm text-slate-400">
                 Presenta tu solicitud adjuntando, si los tienes, la nota, el certificado de calificaciones
-                y el récord académico en PDF (opcionales); KARDEX recepciona los documentos y continua
+                y el récord académico en PDF; KARDEX recepciona los documentos y continua
                 con la designación del Tribunal de Evaluación.
               </p>
             </div>
@@ -84,7 +84,7 @@
 
           <form @submit.prevent="enviarSolicitud" class="mt-7 space-y-5">
             <div class="rounded-xl bg-white/5 ring-1 ring-white/10 p-4">
-              <p class="text-xs uppercase tracking-wide text-slate-400 font-semibold">Documentos en PDF (opcionales)</p>
+              <p class="text-xs uppercase tracking-wide text-slate-400 font-semibold">Documentos en PDF</p>
               <p class="mt-1 text-xs text-slate-400">
                 Adjunta la nota de solicitud, el certificado de calificaciones y el récord
                 académico si los tienes. KARDEX los verificará antes de designar al tribunal.
@@ -97,7 +97,6 @@
                   :etiqueta="doc.etiqueta"
                   :icono="ICONOS_DOCUMENTO[doc.tipo]"
                   :disabled="excelenciaStore.enviando"
-                  opcional
                 />
               </div>
             </div>
@@ -116,7 +115,7 @@
             <div class="flex items-center justify-between gap-3 pt-2">
               <p v-if="faltantes.length" class="text-xs text-slate-400 inline-flex items-center gap-1.5">
                 <AppIcon name="info" :size="14" />
-                Documentos sin adjuntar (opcional): {{ faltantes.join(', ') }}
+                Documentos sin adjuntar: {{ faltantes.join(', ') }}
               </p>
               <p v-else class="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
                 <AppIcon name="check" :size="14" />

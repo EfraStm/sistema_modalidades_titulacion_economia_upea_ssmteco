@@ -63,27 +63,55 @@
           :bloqueado="bloqueado(i)"
           :tramite="tramite"
         />
-        <ModuloDesignacionTribunal
-          v-else-if="m.id === 'designacion_tribunal'"
-          :numero="i + 1"
-          :completado="m.completado"
-          :en-progreso="i === proximoPendiente"
-          :bloqueado="bloqueado(i)"
-          :cargando="i === proximoPendiente && guardando"
-          :datos="m.datos"
-          @guardar="(datos, archivos) => guardar(m.id, datos, archivos)"
-        />
-        <ModuloInformeTribunal
-          v-else-if="m.id === 'informe_tribunal'"
-          :numero="i + 1"
-          :completado="m.completado"
-          :en-progreso="i === proximoPendiente"
-          :bloqueado="bloqueado(i)"
-          :cargando="i === proximoPendiente && guardando"
-          :datos="m.datos"
-          :docentes="docentes"
-          @guardar="(datos, archivos) => guardar(m.id, datos, archivos)"
-        />
+        <template v-else-if="m.id === 'designacion_tribunal'">
+          <div v-if="puedeCorregir(m)" class="flex justify-end -mb-2">
+            <button
+              type="button"
+              class="px-3 py-1.5 text-xs"
+              :class="editandoId === m.id ? 'btn-primary' : 'btn-ghost'"
+              @click="seleccionarModulo(m.id)"
+            >
+              <AppIcon :name="editandoId === m.id ? 'x' : 'pencil'" :size="14" />
+              {{ editandoId === m.id ? 'Cancelar corrección' : 'Corregir' }}
+            </button>
+          </div>
+          <ModuloDesignacionTribunal
+            :id="`modulo-${m.id}`"
+            :numero="i + 1"
+            :completado="m.completado"
+            :en-progreso="i === proximoPendiente"
+            :bloqueado="bloqueado(i)"
+            :editando="editandoId === m.id"
+            :cargando="(i === proximoPendiente || editandoId === m.id) && guardando"
+            :datos="m.datos"
+            @guardar="(datos, archivos) => guardar(m.id, datos, archivos)"
+          />
+        </template>
+        <template v-else-if="m.id === 'informe_tribunal'">
+          <div v-if="puedeCorregir(m)" class="flex justify-end -mb-2">
+            <button
+              type="button"
+              class="px-3 py-1.5 text-xs"
+              :class="editandoId === m.id ? 'btn-primary' : 'btn-ghost'"
+              @click="seleccionarModulo(m.id)"
+            >
+              <AppIcon :name="editandoId === m.id ? 'x' : 'pencil'" :size="14" />
+              {{ editandoId === m.id ? 'Cancelar corrección' : 'Corregir' }}
+            </button>
+          </div>
+          <ModuloInformeTribunal
+            :id="`modulo-${m.id}`"
+            :numero="i + 1"
+            :completado="m.completado"
+            :en-progreso="i === proximoPendiente"
+            :bloqueado="bloqueado(i)"
+            :editando="editandoId === m.id"
+            :cargando="(i === proximoPendiente || editandoId === m.id) && guardando"
+            :datos="m.datos"
+            :docentes="docentes"
+            @guardar="(datos, archivos) => guardar(m.id, datos, archivos)"
+          />
+        </template>
         <ModuloResolucionHcc
           v-else-if="m.id === 'resolucion_hcc'"
           :numero="i + 1"
@@ -156,6 +184,7 @@ const kardexStore = useKardexStore();
 const toastStore = useToastStore();
 
 const guardando = ref(false);
+const editandoId = ref(null);
 
 const estudiante = computed(() => props.tramite?.estudiante || {});
 const modulosFlujo = computed(() =>
@@ -186,6 +215,20 @@ function bloqueado(indice) {
     return indice !== proximoPendiente.value;
 }
 
+// Módulos con PDF que pueden corregirse después de registrados.
+function puedeCorregir(modulo) {
+    if (!modulo.completado) return false;
+    if (!['designacion_tribunal', 'informe_tribunal'].includes(modulo.id)) return false;
+    return !['titulado', 'rechazado'].includes(props.tramite?.estado_actual);
+}
+
+function seleccionarModulo(moduloId) {
+    editandoId.value = editandoId.value === moduloId ? null : moduloId;
+    requestAnimationFrame(() => {
+        document.getElementById(`modulo-${moduloId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+}
+
 async function guardar(moduloId, datos, archivos = {}) {
     const modulo = MODULOS_FLUJO_EXCELENCIA.find((m) => m.id === moduloId);
     const res = validarModulo(moduloId, datos);
@@ -205,6 +248,7 @@ async function guardar(moduloId, datos, archivos = {}) {
     }
 
     toastStore.success(`Módulo completado — estado: ${modulo.badge}`);
+    editandoId.value = null;
 
     emit('guardado', actualizado);
 }

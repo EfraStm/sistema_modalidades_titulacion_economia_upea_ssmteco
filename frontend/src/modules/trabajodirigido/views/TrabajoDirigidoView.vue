@@ -78,7 +78,7 @@
                   </div>
                   <div>
                     <h2 class="text-lg font-extrabold text-white">Solicitud de Trabajo Dirigido</h2>
-                    <p class="text-sm text-slate-400">Presenta tu solicitud; los 3 documentos en PDF son opcionales.</p>
+                    <p class="text-sm text-slate-400">Presenta tu solicitud y adjunta los 3 documentos en PDF.</p>
                   </div>
                 </div>
               </div>
@@ -121,13 +121,12 @@
                   v-model="archivos[tipo]"
                   :etiqueta="ruta"
                   icono="file-text"
-                  opcional
                 />
 
                 <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-2">
                   <p v-if="faltantes.length" class="text-xs text-slate-400 inline-flex items-center gap-1.5">
                     <AppIcon name="info" :size="14" />
-                    Documentos sin adjuntar (opcional): {{ faltantes.join(', ') }}
+                    Documentos sin adjuntar: {{ faltantes.join(', ') }}
                   </p>
                   <p v-else-if="!tituloSolicitudValido" class="text-xs text-slate-400 inline-flex items-center gap-1.5">
                     <AppIcon name="info" :size="14" />
@@ -206,7 +205,7 @@
               </div>
               <div>
                 <h3 class="text-lg font-extrabold text-white">Tu perfil de proyecto</h3>
-                <p class="text-sm text-slate-400">Registra o corrige el título y adjunta los 3 documentos en PDF (opcionales) mientras tu solicitud está en verificación.</p>
+                <p class="text-sm text-slate-400">Registra o corrige el título y adjunta los 3 documentos en PDF mientras tu solicitud está en verificación.</p>
               </div>
             </div>
 
@@ -239,7 +238,6 @@
                 :etiqueta="ruta"
                 :nombre-existente="documentoExistente(tipo)?.nombre_archivo || ''"
                 icono="file-text"
-                opcional
               />
 
               <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-2">

@@ -4,11 +4,11 @@
     titulo="Designación de Tribunal de Evaluación"
     descripcion="Registre la Resolución del HCC que designa al Tribunal de Evaluación, su fecha y el PDF de la resolución."
     icono="users"
-    :completado="completado"
-    :en-progreso="enProgreso"
-    :bloqueado="bloqueado"
+    :completado="completado && !editando"
+    :en-progreso="enProgreso || editando"
+    :bloqueado="bloqueado && !editando"
   >
-    <div v-if="completado" class="space-y-3">
+    <div v-if="completado && !editando" class="space-y-3">
       <dl class="grid sm:grid-cols-2 gap-2.5">
         <div class="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5">
           <dt class="dato-label">N.º de Resolución del HCC</dt>
@@ -49,12 +49,16 @@
       </div>
     </div>
 
-    <div v-else-if="bloqueado" class="aviso-bloqueo">
+    <div v-else-if="bloqueado && !editando" class="aviso-bloqueo">
       <AppIcon name="users" :size="15" />
       Finalice la recepción de documentos para designar al Tribunal de Evaluación.
     </div>
 
     <form v-else class="space-y-5" @submit.prevent="guardar">
+      <p v-if="editando" class="text-xs font-semibold text-orange-300 flex items-center gap-1.5">
+        <AppIcon name="pencil" :size="14" />
+        Editando información y documentos ya registrados.
+      </p>
       <div class="grid sm:grid-cols-2 gap-4">
         <div>
           <label class="label" for="excelencia-designacion-resolucion">Número de Resolución del HCC</label>
@@ -83,7 +87,7 @@
       <div>
         <label class="label" for="excelencia-designacion-pdf">
           Resolución de designación
-          <span class="text-slate-500 font-normal normal-case">(PDF opcional)</span>
+          <span class="text-slate-500 font-normal normal-case">(PDF)</span>
         </label>
         <label
           :class="[
@@ -97,7 +101,7 @@
               :size="18"
               :class="archivo ? 'text-emerald-400 shrink-0' : 'shrink-0'"
             />
-            <span class="truncate">{{ archivo?.name || 'Seleccione el PDF de la resolución...' }}</span>
+            <span class="truncate">{{ archivo?.name || (!eliminado && registro?.resolucion_tribunal?.nombre) || 'Seleccione el PDF de la resolución...' }}</span>
           </span>
           <input
             id="excelencia-designacion-pdf"
@@ -106,13 +110,27 @@
             class="hidden"
             @change="handleArchivo"
           />
-          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+          <button
+            v-if="archivo || (!eliminado && registro?.resolucion_tribunal?.nombre)"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+            title="Quitar PDF"
+            aria-label="Quitar PDF"
+            @click.prevent.stop="quitarArchivo"
+          >
+            <AppIcon name="x" :size="14" />
+            Quitar
+          </button>
+          <span
+            v-else
+            class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+          >
             <AppIcon name="plus" :size="14" />
-            Subir
+            Adjuntar
           </span>
         </label>
-        <p v-if="registro?.resolucion_tribunal?.nombre" class="dato-ayuda mt-1.5">
-          PDF actual: {{ registro.resolucion_tribunal.nombre }}. Si sube otro, se reemplazará.
+        <p v-if="registro?.resolucion_tribunal?.nombre && !eliminado" class="dato-ayuda mt-1.5">
+          PDF actual: {{ registro.resolucion_tribunal.nombre }}. Si adjunta otro, se reemplazará.
         </p>
       </div>
 
@@ -157,7 +175,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { validarModulo } from '@/modules/excelencia/utils/flujoExcelencia';
 import { fechaLegible, prefijarNumeroResolucion } from '@/modules/kardex/utils/formato';
 import { assetUrl } from '@/core/http/storage';
@@ -169,6 +187,7 @@ const props = defineProps({
   completado: { type: Boolean, default: false },
   enProgreso: { type: Boolean, default: false },
   bloqueado: { type: Boolean, default: false },
+  editando: { type: Boolean, default: false },
   cargando: { type: Boolean, default: false },
   datos: { type: Object, default: null },
 });
@@ -183,9 +202,38 @@ const form = reactive({
 });
 
 const archivo = ref(null);
+const eliminado = ref(false);
 const errores = ref([]);
 const hoyISO = computed(() => new Date().toISOString().slice(0, 10));
 const registro = computed(() => props.datos);
+
+function quitarArchivo() {
+  if (archivo.value) {
+    archivo.value = null;
+    return;
+  }
+  if (props.datos?.resolucion_tribunal?.nombre) {
+    eliminado.value = true;
+  }
+}
+
+// Al entrar en modo corrección se rehidrata el formulario con lo registrado y
+// se limpia el archivo elegido para permitir adjuntar otro PDF.
+watch(
+  () => props.editando,
+  (activo) => {
+    if (activo && props.datos) {
+      form.numero_resolucion = props.datos.numero_resolucion || '';
+      form.fecha_resolucion = props.datos.fecha_resolucion || '';
+      form.observaciones = props.datos.observaciones || '';
+      form.confirmado = true;
+    }
+    archivo.value = null;
+    eliminado.value = false;
+    errores.value = [];
+  },
+  { immediate: true },
+);
 
 function esPdf(file) {
   return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
@@ -202,6 +250,7 @@ function handleArchivo(event) {
   }
 
   archivo.value = file;
+  eliminado.value = false;
   errores.value = [];
   event.target.value = '';
 }
@@ -218,6 +267,10 @@ function guardar() {
     confirmado: form.confirmado,
     observaciones: form.observaciones.trim(),
   };
+
+  if (eliminado.value) {
+    datos.eliminar_adjuntos = ['resolucion_tribunal'];
+  }
 
   const res = validarModulo('designacion_tribunal', datos);
 

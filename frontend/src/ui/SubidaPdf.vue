@@ -21,12 +21,6 @@
         <span class="text-[9px] font-extrabold uppercase tracking-wider text-orange-300 bg-orange-500/10 border border-orange-500/30 rounded px-1.5 py-0.5 shrink-0">
           PDF
         </span>
-        <span
-          v-if="opcional"
-          class="text-[9px] font-bold uppercase tracking-wider text-slate-400 bg-white/5 border border-white/10 rounded px-1.5 py-0.5 shrink-0"
-        >
-          Opcional
-        </span>
       </span>
       <span
         class="mt-0.5 block text-[11px] truncate"
@@ -36,22 +30,24 @@
       </span>
     </span>
 
+    <span
+      v-if="!seleccionado"
+      class="shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 group-hover:text-orange-300 transition"
+    >
+      <AppIcon name="upload" :size="13" />
+      Adjuntar
+    </span>
     <button
-      v-if="seleccionado && !disabled"
+      v-else-if="!disabled"
       type="button"
-      class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-red-500/15 hover:text-red-300 transition"
+      class="shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
       title="Quitar PDF"
       aria-label="Quitar PDF"
       @click.prevent.stop="quitar"
     >
-      <AppIcon name="x" :size="15" />
+      <AppIcon name="x" :size="13" />
+      Quitar
     </button>
-    <AppIcon
-      v-else-if="!seleccionado"
-      name="upload"
-      :size="16"
-      class="shrink-0 text-slate-400 transition group-hover:text-orange-300"
-    />
     <input
       ref="input"
       type="file"
@@ -79,8 +75,6 @@ const props = defineProps({
   nombreExistente: { type: String, default: '' },
   // Texto de ayuda cuando aún no hay archivo seleccionado.
   hint: { type: String, default: 'Haz clic para adjuntar el PDF' },
-  // Indica si el documento es opcional.
-  opcional: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
 });
 
@@ -114,6 +108,9 @@ function seleccionar(event) {
   }
 
   emit('update:modelValue', archivo);
+  // Limpia el input para poder volver a elegir cualquier archivo, incluso
+  // si se reemplaza por otro con el mismo nombre.
+  event.target.value = '';
 }
 
 /** Quita el PDF seleccionado y deja el input listo para elegir otro. */

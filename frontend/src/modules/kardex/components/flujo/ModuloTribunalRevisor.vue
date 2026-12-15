@@ -161,7 +161,7 @@
           <span class="min-w-0">
             <span class="block font-bold uppercase tracking-wide">Nota de Suficiencia del Tutor</span>
             <span class="block text-xs" :class="tutorEntregada ? 'text-emerald-300/80' : 'text-slate-400'">
-              {{ tutorEntregada ? 'Entrega confirmada' : 'Verifique la entrega y adjunte el PDF opcional' }}
+              {{ tutorEntregada ? 'Entrega confirmada' : 'Verifique la entrega y adjunte el PDF' }}
             </span>
           </span>
         </button>
@@ -186,7 +186,7 @@
               class="block text-xs"
               :class="resolucionTribunalEntregada ? 'text-emerald-300/80' : 'text-slate-400'"
             >
-              {{ resolucionTribunalEntregada ? 'Resolución confirmada' : 'Confirme la resolución y adjunte el PDF opcional' }}
+              {{ resolucionTribunalEntregada ? 'Resolución confirmada' : 'Confirme la resolución y adjunte el PDF' }}
             </span>
           </span>
         </button>
@@ -230,7 +230,7 @@
           <div>
             <label class="label" for="tribunal-nota-tutor">
               Nota de Suficiencia del tutor
-              <span class="text-slate-500 font-normal normal-case">(PDF opcional)</span>
+              <span class="text-slate-500 font-normal normal-case">(PDF)</span>
             </label>
             <label
               :class="[
@@ -244,7 +244,7 @@
                   :size="18"
                   :class="archivoTutor ? 'text-emerald-400 shrink-0' : 'shrink-0'"
                 />
-                <span class="truncate">{{ archivoTutor?.name || 'Seleccione el PDF de la Nota de Suficiencia...' }}</span>
+                <span class="truncate">{{ archivoTutor?.name || (!eliminados.nota_suficiencia_tutor && datos?.nota_suficiencia_tutor?.nombre) || 'Seleccione el PDF de la Nota de Suficiencia...' }}</span>
               </span>
               <input
                 id="tribunal-nota-tutor"
@@ -253,9 +253,23 @@
                 class="hidden"
                 @change="handleArchivoTutor"
               />
-              <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+              <button
+                v-if="archivoTutor || (!eliminados.nota_suficiencia_tutor && datos?.nota_suficiencia_tutor?.nombre)"
+                type="button"
+                class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+                title="Quitar PDF"
+                aria-label="Quitar PDF"
+                @click.prevent.stop="quitarPdf('nota_suficiencia_tutor')"
+              >
+                <AppIcon name="x" :size="14" />
+                Quitar
+              </button>
+              <span
+                v-else
+                class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+              >
                 <AppIcon name="plus" :size="14" />
-                Subir
+                Adjuntar
               </span>
             </label>
           </div>
@@ -336,7 +350,7 @@
                   :size="18"
                   :class="archivoResolucionTribunal ? 'text-emerald-400 shrink-0' : 'shrink-0'"
                 />
-                <span class="truncate">{{ archivoResolucionTribunal?.name || 'Seleccione el PDF de la Resolución...' }}</span>
+                <span class="truncate">{{ archivoResolucionTribunal?.name || (!eliminados.resolucion_tribunal && datos?.resolucion_tribunal?.nombre) || 'Seleccione el PDF de la Resolución...' }}</span>
               </span>
               <input
                 id="tribunal-resolucion-designacion"
@@ -345,9 +359,23 @@
                 class="hidden"
                 @change="handleArchivoResolucionTribunal"
               />
-              <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+              <button
+                v-if="archivoResolucionTribunal || (!eliminados.resolucion_tribunal && datos?.resolucion_tribunal?.nombre)"
+                type="button"
+                class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+                title="Quitar PDF"
+                aria-label="Quitar PDF"
+                @click.prevent.stop="quitarPdf('resolucion_tribunal')"
+              >
+                <AppIcon name="x" :size="14" />
+                Quitar
+              </button>
+              <span
+                v-else
+                class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+              >
                 <AppIcon name="plus" :size="14" />
-                Subir
+                Adjuntar
               </span>
             </label>
             <p class="text-[11px] text-slate-500">
@@ -490,7 +518,7 @@
                       :class="archivoMiembro[miembro.rol] ? 'text-emerald-400 shrink-0' : 'shrink-0'"
                     />
                     <span class="truncate">
-                      {{ archivoMiembro[miembro.rol]?.name || 'Nota de Suficiencia (PDF opcional)' }}
+                      {{ archivoMiembro[miembro.rol]?.name || miembro.nota_suficiencia?.nombre || 'Nota de Suficiencia (PDF)' }}
                     </span>
                   </span>
                   <input
@@ -500,9 +528,23 @@
                     class="hidden"
                     @change="(event) => handleArchivoMiembro(miembro.rol, event)"
                   />
-                  <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none shrink-0">
+                  <button
+                    v-if="archivoMiembro[miembro.rol] || miembro.nota_suficiencia?.nombre"
+                    type="button"
+                    class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+                    title="Quitar PDF"
+                    aria-label="Quitar PDF"
+                    @click.prevent.stop="quitarPdf(miembro.rol)"
+                  >
+                    <AppIcon name="x" :size="14" />
+                    Quitar
+                  </button>
+                  <span
+                    v-else
+                    class="btn-ghost px-3 py-1.5 text-xs pointer-events-none shrink-0"
+                  >
                     <AppIcon name="plus" :size="14" />
-                    Subir
+                    Adjuntar
                   </span>
                 </label>
 
@@ -610,6 +652,43 @@ const archivoMiembro = reactive({
   vocal: null,
   secretario: null,
 });
+const eliminados = reactive({
+  nota_suficiencia_tutor: false,
+  resolucion_tribunal: false,
+  presidente: false,
+  vocal: false,
+  secretario: false,
+});
+
+// Quita el PDF recién elegido o, si ya estaba guardado, lo marca para
+// eliminarlo al guardar el módulo.
+function quitarPdf(campo) {
+  if (campo === 'nota_suficiencia_tutor') {
+    if (archivoTutor.value) {
+      archivoTutor.value = null;
+      return;
+    }
+    eliminados[campo] = true;
+    return;
+  }
+  if (campo === 'resolucion_tribunal') {
+    if (archivoResolucionTribunal.value) {
+      archivoResolucionTribunal.value = null;
+      return;
+    }
+    eliminados[campo] = true;
+    return;
+  }
+  if (archivoMiembro[campo]) {
+    archivoMiembro[campo] = null;
+    return;
+  }
+  const miembro = form.tribunal.find((t) => t.rol === campo);
+  if (miembro?.nota_suficiencia?.nombre) {
+    eliminados[campo] = true;
+    miembro.nota_suficiencia = null;
+  }
+}
 
 const hoyISO = computed(() => new Date().toISOString().slice(0, 10));
 
@@ -712,6 +791,16 @@ watch(
       resolucionTribunalEntregada.value = confirmado(props.datos.resolucion_tribunal_entregada);
       paso.value = '3';
     }
+    archivoTutor.value = null;
+    archivoResolucionTribunal.value = null;
+    archivoMiembro.presidente = null;
+    archivoMiembro.vocal = null;
+    archivoMiembro.secretario = null;
+    eliminados.nota_suficiencia_tutor = false;
+    eliminados.resolucion_tribunal = false;
+    eliminados.presidente = false;
+    eliminados.vocal = false;
+    eliminados.secretario = false;
   },
   { immediate: true },
 );
@@ -729,6 +818,7 @@ function handleArchivoTutor(event) {
     return;
   }
   archivoTutor.value = file;
+  eliminados.nota_suficiencia_tutor = false;
   errores.value = [];
   event.target.value = '';
 }
@@ -742,6 +832,7 @@ function handleArchivoResolucionTribunal(event) {
     return;
   }
   archivoResolucionTribunal.value = file;
+  eliminados.resolucion_tribunal = false;
   errores.value = [];
   event.target.value = '';
 }
@@ -755,6 +846,7 @@ function handleArchivoMiembro(rol, event) {
     return;
   }
   archivoMiembro[rol] = file;
+  eliminados[rol] = false;
   if (file) {
     const miembro = form.tribunal.find((t) => t.rol === rol);
     if (miembro) miembro.nota_suficiencia_entregada = true;
@@ -776,19 +868,29 @@ function obtenerDatos() {
     })),
   };
 
-  if (props.datos?.nota_suficiencia_tutor) {
+  if (props.datos?.nota_suficiencia_tutor && !eliminados.nota_suficiencia_tutor) {
     datos.nota_suficiencia_tutor = props.datos.nota_suficiencia_tutor;
   }
 
-  if (props.datos?.resolucion_tribunal) {
+  if (props.datos?.resolucion_tribunal && !eliminados.resolucion_tribunal) {
     datos.resolucion_tribunal = props.datos.resolucion_tribunal;
   }
 
   form.tribunal.forEach((t, i) => {
-    if (t.nota_suficiencia) {
+    if (t.nota_suficiencia && !eliminados[t.rol]) {
       datos.tribunal[i].nota_suficiencia = t.nota_suficiencia;
     }
   });
+
+  const porEliminar = [];
+  if (eliminados.nota_suficiencia_tutor) porEliminar.push('nota_suficiencia_tutor');
+  if (eliminados.resolucion_tribunal) porEliminar.push('resolucion_tribunal');
+  ROLES_TRIBUNAL.forEach((rol) => {
+    if (eliminados[rol]) porEliminar.push(`nota_suficiencia_${rol}`);
+  });
+  if (porEliminar.length) {
+    datos.eliminar_adjuntos = porEliminar;
+  }
 
   return datos;
 }

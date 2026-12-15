@@ -213,7 +213,7 @@
       <div class="sm:col-span-2">
         <label class="label" for="tema-resolucion-tema">
           Resolución de aprobación del tema (HCC)
-          <span class="text-slate-500 font-normal normal-case">(PDF, opcional)</span>
+          <span class="text-slate-500 font-normal normal-case">(PDF)</span>
         </label>
         <label
           :class="[
@@ -227,7 +227,7 @@
               :size="18"
               :class="archivoResolucionTema ? 'text-emerald-400 shrink-0' : 'shrink-0'"
             />
-            <span class="truncate">{{ archivoResolucionTema?.name || datos?.resolucion_tema?.nombre || 'Seleccione el PDF de la Resolución de aprobación del tema...' }}</span>
+            <span class="truncate">{{ archivoResolucionTema?.name || (!eliminados.resolucion_tema && datos?.resolucion_tema?.nombre) || 'Seleccione el PDF de la Resolución de aprobación del tema...' }}</span>
           </span>
           <input
             id="tema-resolucion-tema"
@@ -236,7 +236,21 @@
             class="hidden"
             @change="handleResolucionTema"
           />
-          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+          <button
+            v-if="archivoResolucionTema || (!eliminados.resolucion_tema && datos?.resolucion_tema?.nombre)"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+            title="Quitar PDF"
+            aria-label="Quitar PDF"
+            @click.prevent.stop="quitarPdf('resolucion_tema')"
+          >
+            <AppIcon name="x" :size="14" />
+            Quitar
+          </button>
+          <span
+            v-else
+            class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+          >
             <AppIcon name="plus" :size="14" />
             Adjuntar
           </span>
@@ -282,7 +296,7 @@
       <div class="sm:col-span-2">
         <label class="label" for="tema-resolucion-tutor">
           Resolución de designación como tutor
-          <span class="text-slate-500 font-normal normal-case">(opcional)</span>
+          <span class="text-slate-500 font-normal normal-case">(PDF)</span>
         </label>
         <label
           :class="[
@@ -296,7 +310,7 @@
               :size="18"
               :class="archivoResolucion ? 'text-emerald-400 shrink-0' : 'shrink-0'"
             />
-            <span class="truncate">{{ archivoResolucion?.name || 'Seleccione el PDF de la resolución...' }}</span>
+            <span class="truncate">{{ archivoResolucion?.name || (!eliminados.resolucion_tutor && datos?.resolucion_tutor?.nombre) || 'Seleccione el PDF de la resolución...' }}</span>
           </span>
           <input
             id="tema-resolucion-tutor"
@@ -305,13 +319,27 @@
             class="hidden"
             @change="handleResolucion"
           />
-          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+          <button
+            v-if="archivoResolucion || (!eliminados.resolucion_tutor && datos?.resolucion_tutor?.nombre)"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+            title="Quitar PDF"
+            aria-label="Quitar PDF"
+            @click.prevent.stop="quitarPdf('resolucion_tutor')"
+          >
+            <AppIcon name="x" :size="14" />
+            Quitar
+          </button>
+          <span
+            v-else
+            class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+          >
             <AppIcon name="plus" :size="14" />
-            Subir
+            Adjuntar
           </span>
         </label>
         <p class="mt-1.5 text-xs text-slate-500">
-          PDF de la Resolución que designa al docente como tutor. Es opcional.
+          PDF de la Resolución que designa al docente como tutor.
         </p>
       </div>
 
@@ -391,7 +419,7 @@
               :size="18"
               :class="archivoNotaSuficiencia ? 'text-emerald-400 shrink-0' : 'shrink-0'"
             />
-            <span class="truncate">{{ archivoNotaSuficiencia?.name || datos?.nota_suficiencia_tutor?.nombre || 'Seleccione el PDF de la nota de suficiencia...' }}</span>
+            <span class="truncate">{{ archivoNotaSuficiencia?.name || (!eliminados.nota_suficiencia_tutor && datos?.nota_suficiencia_tutor?.nombre) || 'Seleccione el PDF de la nota de suficiencia...' }}</span>
           </span>
           <input
             id="tutor-nota-suficiencia-pdf"
@@ -400,13 +428,27 @@
             class="hidden"
             @change="handleNotaSuficiencia"
           />
-          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+          <button
+            v-if="archivoNotaSuficiencia || (!eliminados.nota_suficiencia_tutor && datos?.nota_suficiencia_tutor?.nombre)"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+            title="Quitar PDF"
+            aria-label="Quitar PDF"
+            @click.prevent.stop="quitarPdf('nota_suficiencia_tutor')"
+          >
+            <AppIcon name="x" :size="14" />
+            Quitar
+          </button>
+          <span
+            v-else
+            class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+          >
             <AppIcon name="plus" :size="14" />
             Adjuntar
           </span>
         </label>
         <p class="mt-1.5 text-xs text-slate-500">
-          Adjunte la Nota de Suficiencia emitida por el tutor. Es opcional.
+          Adjunte la Nota de Suficiencia emitida por el tutor.
         </p>
       </div>
 
@@ -492,6 +534,43 @@ const errores = ref([]);
 const archivoResolucion = ref(null);
 const archivoResolucionTema = ref(null);
 const archivoNotaSuficiencia = ref(null);
+const eliminados = reactive({
+  resolucion_tema: false,
+  resolucion_tutor: false,
+  nota_suficiencia_tutor: false,
+});
+
+// Quita el PDF recién elegido o, si ya estaba guardado, lo marca para
+// eliminarlo al guardar el módulo.
+function quitarPdf(campo) {
+  if (campo === 'resolucion_tema') {
+    if (archivoResolucionTema.value) {
+      archivoResolucionTema.value = null;
+      return;
+    }
+  } else if (campo === 'resolucion_tutor') {
+    if (archivoResolucion.value) {
+      archivoResolucion.value = null;
+      return;
+    }
+  } else if (campo === 'nota_suficiencia_tutor' && archivoNotaSuficiencia.value) {
+    archivoNotaSuficiencia.value = null;
+    return;
+  }
+  eliminados[campo] = true;
+}
+
+// Al entrar o salir del modo de corrección se limpian los archivos elegidos
+// localmente para que el formulario vuelva a mostrar los PDFs guardados y
+// permita adjuntar otro sin arrastrar selecciones previas.
+watch(() => props.editando, () => {
+  archivoResolucion.value = null;
+  archivoResolucionTema.value = null;
+  archivoNotaSuficiencia.value = null;
+  eliminados.resolucion_tema = false;
+  eliminados.resolucion_tutor = false;
+  eliminados.nota_suficiencia_tutor = false;
+});
 
 const hoyISO = computed(() => new Date().toISOString().slice(0, 10));
 const tieneNotaSuficiencia = computed(() => (
@@ -557,6 +636,8 @@ function handleResolucion(event) {
     return;
   }
   archivoResolucion.value = file;
+  eliminados.resolucion_tutor = false;
+  event.target.value = '';
   errores.value = [];
 }
 
@@ -569,6 +650,8 @@ function handleResolucionTema(event) {
     return;
   }
   archivoResolucionTema.value = file;
+  eliminados.resolucion_tema = false;
+  event.target.value = '';
   errores.value = [];
 }
 
@@ -581,6 +664,8 @@ function handleNotaSuficiencia(event) {
     return;
   }
   archivoNotaSuficiencia.value = file;
+  eliminados.nota_suficiencia_tutor = false;
+  event.target.value = '';
   errores.value = [];
 }
 
@@ -612,6 +697,12 @@ function guardar(etapa = 'designacion') {
   if (debeAprobarPerfil.value && !String(datos.titulo_perfil || '').trim()) {
     errores.value = ['No se encontró el título del perfil a aprobar.'];
     return;
+  }
+  const porEliminar = Object.entries(eliminados)
+    .filter(([, valor]) => valor)
+    .map(([campo]) => campo);
+  if (porEliminar.length) {
+    datos.eliminar_adjuntos = porEliminar;
   }
   const res = validarModulo('aprobacion_tema', datos, props.tramite?.modalidad?.nombre);
   if (!res.ok) {

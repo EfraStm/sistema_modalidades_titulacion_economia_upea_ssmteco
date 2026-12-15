@@ -174,7 +174,7 @@
       <div>
         <label class="label" for="excelencia-informe-verificacion">
           Informe de verificación
-          <span class="text-slate-500 font-normal normal-case">(PDF opcional)</span>
+          <span class="text-slate-500 font-normal normal-case">(PDF)</span>
         </label>
         <label
           :class="[
@@ -188,7 +188,7 @@
               :size="18"
               :class="archivoVerificacion ? 'text-emerald-400 shrink-0' : 'shrink-0'"
             />
-            <span class="truncate">{{ archivoVerificacion?.name || 'Seleccione el PDF del informe...' }}</span>
+            <span class="truncate">{{ archivoVerificacion?.name || (!eliminado && datos?.informe_verificacion?.nombre) || 'Seleccione el PDF del informe...' }}</span>
           </span>
           <input
             id="excelencia-informe-verificacion"
@@ -197,13 +197,27 @@
             class="hidden"
             @change="handleArchivoVerificacion"
           />
-          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+          <button
+            v-if="archivoVerificacion || (!eliminado && datos?.informe_verificacion?.nombre)"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+            title="Quitar PDF"
+            aria-label="Quitar PDF"
+            @click.prevent.stop="quitarArchivoVerificacion"
+          >
+            <AppIcon name="x" :size="14" />
+            Quitar
+          </button>
+          <span
+            v-else
+            class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+          >
             <AppIcon name="plus" :size="14" />
-            Subir
+            Adjuntar
           </span>
         </label>
-        <p v-if="datos?.informe_verificacion?.nombre" class="dato-ayuda mt-1.5">
-          PDF actual: {{ datos.informe_verificacion.nombre }}. Si sube otro, se reemplazará.
+        <p v-if="datos?.informe_verificacion?.nombre && !eliminado" class="dato-ayuda mt-1.5">
+          PDF actual: {{ datos.informe_verificacion.nombre }}. Si adjunta otro, se reemplazará.
         </p>
       </div>
 
@@ -315,8 +329,19 @@ function normalizarNumeroResolucion() {
 }
 
 const archivoVerificacion = ref(null);
+const eliminado = ref(false);
 const errores = ref([]);
 const advertencias = ref([]);
+
+function quitarArchivoVerificacion() {
+  if (archivoVerificacion.value) {
+    archivoVerificacion.value = null;
+    return;
+  }
+  if (props.datos?.informe_verificacion?.nombre) {
+    eliminado.value = true;
+  }
+}
 
 const hoyISO = computed(() => new Date().toISOString().slice(0, 10));
 
@@ -351,6 +376,7 @@ function handleArchivoVerificacion(event) {
     }
 
     archivoVerificacion.value = file;
+    eliminado.value = false;
     errores.value = [];
     event.target.value = '';
 }
@@ -364,6 +390,10 @@ function guardar() {
         confirmado: form.confirmado,
         observaciones: form.observaciones.trim(),
     };
+
+    if (eliminado.value) {
+        datos.eliminar_adjuntos = ['informe_verificacion'];
+    }
 
     const res = validarModulo('verificacion_promedio', datos);
     advertencias.value = res.advertencias;

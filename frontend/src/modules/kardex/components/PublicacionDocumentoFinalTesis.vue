@@ -7,7 +7,7 @@
           Publicación del documento final
         </h3>
         <p class="text-sm text-slate-400 mt-1">
-          Suba el documento final de la tesis (PDF). Esta acción la realiza KARDEX fuera del flujo.
+          Adjunte el documento final de la tesis (PDF). Esta acción la realiza KARDEX fuera del flujo.
         </p>
       </div>
       <span v-if="archivoActual?.nombre" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
@@ -25,10 +25,51 @@
       </a>
     </div>
 
-    <div class="grid gap-3">
+    <div class="grid gap-2">
       <label class="label" for="tesis-publicacion-final">Documento final de tesis (PDF)</label>
-      <input id="tesis-publicacion-final" type="file" accept=".pdf,application/pdf" class="input file:mr-3 file:rounded file:border-0 file:bg-orange file:px-3 file:py-1.5 file:text-white" @change="onFile" />
-      <p v-if="archivo?.name" class="text-xs text-slate-300">Seleccionado: {{ archivo.name }}</p>
+      <label
+        :class="[
+          'flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 border-dashed cursor-pointer transition',
+          archivo ? 'border-orange-500/50 bg-orange-500/10' : 'border-white/10 bg-white/5 hover:border-orange-500/40',
+        ]"
+      >
+        <span class="flex items-center gap-2 text-sm min-w-0" :class="archivo ? 'text-orange-200' : 'text-slate-400'">
+          <AppIcon
+            :name="archivo ? 'check-circle' : 'file-text'"
+            :size="18"
+            :class="archivo ? 'text-emerald-400 shrink-0' : 'shrink-0'"
+          />
+          <span class="truncate">{{ archivo?.name || archivoActual?.nombre || 'Seleccione el PDF del documento final...' }}</span>
+        </span>
+        <input
+          id="tesis-publicacion-final"
+          type="file"
+          accept=".pdf,application/pdf"
+          class="hidden"
+          @change="onFile"
+        />
+        <button
+          v-if="archivo"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+          title="Quitar PDF"
+          aria-label="Quitar PDF"
+          @click.prevent.stop="archivo = null"
+        >
+          <AppIcon name="x" :size="14" />
+          Quitar
+        </button>
+        <span
+          v-else
+          class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+        >
+          <AppIcon name="plus" :size="14" />
+          Adjuntar
+        </span>
+      </label>
+      <p v-if="archivoActual?.nombre" class="text-xs text-slate-500">
+        Si adjunta otro PDF, se reemplazará el documento actual.
+      </p>
     </div>
 
     <div class="flex justify-end">
@@ -64,6 +105,7 @@ function onFile(e) {
     return;
   }
   archivo.value = file;
+  e.target.value = '';
 }
 
 async function publicar() {

@@ -81,4 +81,22 @@ final class DocumentoAdjuntoService
 
         return $this->guardar($idTramite, $idUsuario, $archivo, $tipoDocumento);
     }
+
+    /**
+     * Elimina los adjuntos registrados de un tipo para el trámite dado.
+     *
+     * Se usa cuando KARDEX quita un PDF desde la corrección de un módulo:
+     * se borran el registro y el archivo físico para no dejar huérfanos.
+     */
+    public function eliminar(int $idTramite, string $tipoDocumento): void
+    {
+        DocumentoAdjunto::query()
+            ->where('id_tramite', $idTramite)
+            ->where('tipo_documento', $tipoDocumento)
+            ->get()
+            ->each(function (DocumentoAdjunto $previo) {
+                Storage::disk('public')->delete($previo->ruta_archivo);
+                $previo->delete();
+            });
+    }
 }

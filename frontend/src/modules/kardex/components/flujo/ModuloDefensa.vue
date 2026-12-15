@@ -207,7 +207,7 @@
             <div class="sm:col-span-2 min-w-0">
               <label class="label" for="defensa-resolucion-pdf">
                 Resolución HCC de aprobación
-                <span class="text-slate-500 font-normal normal-case">(PDF opcional)</span>
+                <span class="text-slate-500 font-normal normal-case">(PDF)</span>
               </label>
               <label
                 :class="[
@@ -221,7 +221,7 @@
                     :size="18"
                     :class="archivoResolucion ? 'text-emerald-400 shrink-0' : 'shrink-0'"
                   />
-                  <span class="truncate">{{ archivoResolucion?.name || 'Seleccione el PDF de la resolución...' }}</span>
+                  <span class="truncate">{{ archivoResolucion?.name || (!eliminadoResolucion && datos?.resolucion_defensa?.nombre) || 'Seleccione el PDF de la resolución...' }}</span>
                 </span>
                 <input
                   id="defensa-resolucion-pdf"
@@ -230,13 +230,27 @@
                   class="hidden"
                   @change="handleArchivoResolucion"
                 />
-                <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+                <button
+                  v-if="archivoResolucion || (!eliminadoResolucion && datos?.resolucion_defensa?.nombre)"
+                  type="button"
+                  class="shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition"
+                  title="Quitar PDF"
+                  aria-label="Quitar PDF"
+                  @click.prevent.stop="quitarArchivoResolucion"
+                >
+                  <AppIcon name="x" :size="14" />
+                  Quitar
+                </button>
+                <span
+                  v-else
+                  class="btn-ghost px-3 py-1.5 text-xs pointer-events-none"
+                >
                   <AppIcon name="plus" :size="14" />
-                  Subir
+                  Adjuntar
                 </span>
               </label>
-              <p v-if="datos?.resolucion_defensa?.nombre" class="dato-ayuda mt-1.5">
-                PDF actual: {{ datos.resolucion_defensa.nombre }}. Si sube otro, se reemplazará.
+              <p v-if="datos?.resolucion_defensa?.nombre && !eliminadoResolucion" class="dato-ayuda mt-1.5">
+                PDF actual: {{ datos.resolucion_defensa.nombre }}. Si adjunta otro, se reemplazará.
               </p>
             </div>
           </div>
@@ -442,6 +456,19 @@ const empastadosEntregados = ref(confirmado(props.datos?.empastados_cd_entregado
 const hoyISO = computed(() => new Date().toISOString().slice(0, 10));
 
 const archivoResolucion = ref(null);
+const eliminadoResolucion = ref(false);
+
+// Quita el PDF recién elegido o, si ya estaba guardado, lo marca para
+// eliminarlo al guardar el módulo.
+function quitarArchivoResolucion() {
+  if (archivoResolucion.value) {
+    archivoResolucion.value = null;
+    return;
+  }
+  if (props.datos?.resolucion_defensa?.nombre) {
+    eliminadoResolucion.value = true;
+  }
+}
 
 function esPdf(file) {
   return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
@@ -456,6 +483,7 @@ function handleArchivoResolucion(event) {
     return;
   }
   archivoResolucion.value = file;
+  eliminadoResolucion.value = false;
   errores.value = [];
   event.target.value = '';
 }
@@ -554,6 +582,8 @@ watch(
       empastadosEntregados.value = confirmado(props.datos.empastados_cd_entregados);
       paso.value = '3';
     }
+    archivoResolucion.value = null;
+    eliminadoResolucion.value = false;
   },
   { immediate: true },
 );
@@ -565,8 +595,12 @@ function obtenerDatos(soloFechaDefensa = false) {
     empastados_cd_entregados: empastadosEntregados.value,
   };
 
-  if (props.datos?.resolucion_defensa) {
+  if (props.datos?.resolucion_defensa && !eliminadoResolucion.value) {
     base.resolucion_defensa = props.datos.resolucion_defensa;
+  }
+
+  if (eliminadoResolucion.value) {
+    base.eliminar_adjuntos = ['resolucion_defensa'];
   }
 
   // Guardado parcial desde el paso 3: registra la fecha de defensa sin

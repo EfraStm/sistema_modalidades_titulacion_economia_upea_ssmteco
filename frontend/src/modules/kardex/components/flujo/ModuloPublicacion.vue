@@ -30,7 +30,7 @@
 
     <div v-else-if="!enProgreso && !bloqueado && !editando" class="rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-slate-400">
       <AppIcon name="clock" :size="15" class="inline mr-1.5" />
-      Este paso se habilitará cuando el estudiante suba su {{ etiquetaPublicacion.toLowerCase() }} tras aprobar la defensa.
+      Este paso se habilitará cuando el estudiante adjunte su {{ etiquetaPublicacion.toLowerCase() }} tras aprobar la defensa.
     </div>
 
     <div v-else class="space-y-3">

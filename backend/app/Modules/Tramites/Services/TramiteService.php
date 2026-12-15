@@ -582,8 +582,25 @@ class TramiteService extends BasePaginadoService
             }
         }
 
+        // PDFs que KARDEX quitó al corregir el módulo: se eliminan del trámite
+        // y se retira su metadato de los hitos al guardar.
+        $eliminarAdjuntos = is_array($datos['eliminar_adjuntos'] ?? null)
+            ? array_values(array_filter($datos['eliminar_adjuntos'], 'is_string'))
+            : [];
+
         // Campos de control del formulario (no se guardan como datos del módulo).
-        unset($datos['paso'], $datos['accion'], $datos['perfil_aprobado'], $datos['titulo_perfil'], $datos['requiere_aprobacion_perfil']);
+        unset(
+            $datos['paso'],
+            $datos['accion'],
+            $datos['perfil_aprobado'],
+            $datos['titulo_perfil'],
+            $datos['requiere_aprobacion_perfil'],
+            $datos['eliminar_adjuntos'],
+        );
+
+        if (! $rechaza) {
+            $this->eliminarAdjuntosDelModulo($tramite, $modulo, $eliminarAdjuntos, $adjuntos);
+        }
 
         // Los PDFs opcionales del módulo se guardan como documentos del trámite
         // y sus metadatos quedan en `hitos.modulos` para mostrarlos en el flujo.
@@ -600,6 +617,10 @@ class TramiteService extends BasePaginadoService
             $tituloNuevo = trim((string) ($datos['titulo'] ?? ''));
 
             $modulos[$modulo] = array_replace($modulos[$modulo] ?? [], $datos);
+
+            foreach ($eliminarAdjuntos as $campo) {
+                $this->quitarMetadatoAdjunto($modulos[$modulo], $campo, $adjuntos);
+            }
 
             // Si KARDEX corrige el título del perfil y el tema aprobado todavía
             // reproducía el título anterior, se mantiene sincronizado para que
@@ -733,6 +754,84 @@ class TramiteService extends BasePaginadoService
         }
 
         return $datos;
+    }
+
+    /**
+     * Elimina los documentos de un módulo que fueron quitados desde el formulario.
+     *
+     * @param  array<int, string>  $campos
+     * @param  array<string, UploadedFile>  $adjuntos  Nunca se elimina un campo que trae un PDF nuevo.
+     */
+    private function eliminarAdjuntosDelModulo(
+        Tramite $tramite,
+        string $modulo,
+        array $campos,
+        array $adjuntos,
+    ): void {
+        $tipos = $this->tiposDocumentoAdjunto($modulo);
+
+        foreach ($campos as $campo) {
+            if (isset($adjuntos[$campo]) || ! isset($tipos[$campo])) {
+                continue;
+            }
+
+            $this->documentos->eliminar($tramite->id_tramite, $tipos[$campo]);
+        }
+    }
+
+    /**
+     * Retira de los datos guardados del módulo el metadato del PDF eliminado.
+     *
+     * @param  array<string, mixed>  $datosModulo
+     * @param  array<string, UploadedFile>  $adjuntos
+     */
+    private function quitarMetadatoAdjunto(array &$datosModulo, string $campo, array $adjuntos): void
+    {
+        if (isset($adjuntos[$campo])) {
+            return;
+        }
+
+        unset($datosModulo[$campo]);
+
+        foreach (['presidente', 'vocal', 'secretario'] as $rol) {
+            if ($campo !== "nota_suficiencia_{$rol}") {
+                continue;
+            }
+
+            foreach ($datosModulo['tribunal'] ?? [] as $indice => $miembro) {
+                if (($miembro['rol'] ?? null) === $rol) {
+                    unset($datosModulo['tribunal'][$indice]['nota_suficiencia']);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Mapa campo del formulario => tipo de documento para cada módulo.
+     *
+     * @return array<string, string>
+     */
+    private function tiposDocumentoAdjunto(string $modulo): array
+    {
+        return match ($modulo) {
+            'aprobacion_tema' => [
+                'resolucion_tema' => 'resolucion_aprobacion_tema',
+                'resolucion_tutor' => self::DOC_RESOLUCION_TUTOR,
+                'nota_suficiencia_tutor' => 'nota_suficiencia_tutor',
+            ],
+            'defensa' => [
+                'resolucion_defensa' => self::DOC_RESOLUCION_DEFENSA,
+            ],
+            'tribunal_revisor' => [
+                'resolucion_tribunal' => self::DOC_RESOLUCION_TRIBUNAL,
+                'nota_suficiencia_tutor' => 'nota_suficiencia_tutor',
+                'nota_suficiencia_presidente' => 'nota_suficiencia_presidente',
+                'nota_suficiencia_vocal' => 'nota_suficiencia_vocal',
+                'nota_suficiencia_secretario' => 'nota_suficiencia_secretario',
+            ],
+            default => [],
+        };
     }
 
     /**

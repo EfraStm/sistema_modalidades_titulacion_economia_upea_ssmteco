@@ -394,14 +394,28 @@ class ExcelenciaService
 
         };
 
-        $this->transicionar($tramite, $destino['estado'], $destino['observacion'], $actor);
+        // Si el módulo ya fue registrado (corrección de datos o reemplazo de
+        // su PDF) no se repite la transición de estado: solo se actualiza su
+        // contenido en `hitos`.
+        $moduloYaRegistrado = ! empty($tramite->hitos['modulos'][$modulo] ?? null);
+
+        if (! $moduloYaRegistrado) {
+            $this->transicionar($tramite, $destino['estado'], $destino['observacion'], $actor);
+        }
+
+        // PDFs quitados al corregir un módulo desde el formulario.
+        $eliminarAdjuntos = is_array($datos['eliminar_adjuntos'] ?? null)
+            ? array_values(array_filter($datos['eliminar_adjuntos'], 'is_string'))
+            : [];
 
         // `accion` es un control del formulario, no un dato del módulo.
-        unset($datos['accion']);
+        unset($datos['accion'], $datos['eliminar_adjuntos']);
 
-        $this->persistirModulo($tramite, $modulo, $datos, $destino, $actor, $adjuntos);
+        $this->persistirModulo($tramite, $modulo, $datos, $destino, $actor, $adjuntos, $eliminarAdjuntos);
 
-        event(new EstadoTramiteCambiado($tramite, $destino['estado'], $destino['observacion']));
+        if (! $moduloYaRegistrado) {
+            event(new EstadoTramiteCambiado($tramite, $destino['estado'], $destino['observacion']));
+        }
 
         return $this->formatear($tramite);
     }
@@ -698,13 +712,30 @@ class ExcelenciaService
         array $destino,
         User $actor,
         array $adjuntos,
+        array $eliminarAdjuntos = [],
     ): void {
+        $tiposDocumento = $this->tiposDocumentoInforme($modulo);
+
+        foreach ($eliminarAdjuntos as $campo) {
+            if (isset($adjuntos[$campo]) || ! isset($tiposDocumento[$campo])) {
+                continue;
+            }
+
+            $this->documentos->eliminar($tramite->id_tramite, $tiposDocumento[$campo]);
+        }
+
         $datos = $this->guardarInformesDelModulo($tramite, $actor, $modulo, $datos, $adjuntos);
 
         $hitos = $tramite->fresh()?->hitos ?? [];
 
         $modulos = $hitos['modulos'] ?? [];
         $guardado = array_replace($modulos[$modulo] ?? [], $datos);
+
+        foreach ($eliminarAdjuntos as $campo) {
+            if (! isset($adjuntos[$campo])) {
+                unset($guardado[$campo]);
+            }
+        }
 
         if (in_array($modulo, [
             self::MODULO_DESIGNACION,
@@ -733,7 +764,10 @@ class ExcelenciaService
         $modulos[$modulo] = $guardado;
 
         $hitos['modulos'] = $modulos;
-        $hitos[$destino['estado']] = Carbon::today()->toDateString();
+
+        if (empty($hitos[$destino['estado']])) {
+            $hitos[$destino['estado']] = Carbon::today()->toDateString();
+        }
 
         $tramite->update(['hitos' => $hitos]);
     }
@@ -753,14 +787,7 @@ class ExcelenciaService
         array $datos,
         array $adjuntos,
     ): array {
-        $documentos = match ($modulo) {
-            self::MODULO_DESIGNACION => ['resolucion_tribunal' => self::DOC_RESOLUCION_DESIGNACION],
-            self::MODULO_INFORME => ['informe_evaluacion_tribunal' => self::DOC_INFORME_EVALUACION],
-            self::MODULO_ACTA => ['informe_lectura_acta' => self::DOC_INFORME_LECTURA_ACTA],
-            self::MODULO_VERIFICACION => ['informe_verificacion' => self::DOC_INFORME_VERIFICACION],
-
-            default => [],
-        };
+        $documentos = $this->tiposDocumentoInforme($modulo);
 
         foreach ($documentos as $campo => $tipoDocumento) {
             if (! isset($adjuntos[$campo])) {
@@ -782,6 +809,23 @@ class ExcelenciaService
         }
 
         return $datos;
+    }
+
+    /**
+     * Mapa campo del formulario => tipo de documento para los módulos con PDF.
+     *
+     * @return array<string, string>
+     */
+    private function tiposDocumentoInforme(string $modulo): array
+    {
+        return match ($modulo) {
+            self::MODULO_DESIGNACION => ['resolucion_tribunal' => self::DOC_RESOLUCION_DESIGNACION],
+            self::MODULO_INFORME => ['informe_evaluacion_tribunal' => self::DOC_INFORME_EVALUACION],
+            self::MODULO_ACTA => ['informe_lectura_acta' => self::DOC_INFORME_LECTURA_ACTA],
+            self::MODULO_VERIFICACION => ['informe_verificacion' => self::DOC_INFORME_VERIFICACION],
+
+            default => [],
+        };
     }
 
     /**

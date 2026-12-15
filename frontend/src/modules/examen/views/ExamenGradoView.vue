@@ -78,8 +78,8 @@
             <div>
               <h2 class="text-lg font-extrabold text-white">Solicitud de Examen de Grado</h2>
               <p class="text-sm text-slate-400">
-                Adjunta, si los tienes, la nota de solicitud y el certificado de conclusión de estudios en PDF
-                (opcionales). KARDEX verificará tus documentos, revisará tus intentos y registrará la
+                Adjunta, si los tienes, la nota de solicitud y el certificado de conclusión de estudios en PDF..
+                KARDEX verificará tus documentos, revisará tus intentos y registrará la
                 Resolución del HCC.
               </p>
             </div>
@@ -106,7 +106,7 @@
 
           <div class="mt-7 space-y-4">
             <div class="rounded-xl bg-white/5 ring-1 ring-white/10 p-4">
-              <p class="text-xs uppercase tracking-wide text-slate-400 font-semibold">1. Documentos en PDF (opcionales)</p>
+              <p class="text-xs uppercase tracking-wide text-slate-400 font-semibold">1. Documentos en PDF</p>
               <p class="text-xs text-slate-400 mt-1">
                 Adjunta la nota de solicitud y el certificado de conclusión de estudios si los tienes.
                 KARDEX los verificará antes de revisar tus intentos.
@@ -119,7 +119,6 @@
                   :etiqueta="doc.etiqueta"
                   :icono="doc.icono"
                   :disabled="examenStore.enviando"
-                  opcional
                 />
               </div>
             </div>
@@ -128,7 +127,7 @@
           <form class="mt-7 flex flex-wrap items-center justify-between gap-3" @submit.prevent="enviarSolicitud">
             <p v-if="faltantes.length" class="text-xs text-slate-400 inline-flex items-center gap-1.5">
               <AppIcon name="info" :size="14" />
-              Documentos sin adjuntar (opcional): {{ faltantes.join(', ') }}
+              Documentos sin adjuntar: {{ faltantes.join(', ') }}
             </p>
             <p v-else class="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
               <AppIcon name="check" :size="14" />
