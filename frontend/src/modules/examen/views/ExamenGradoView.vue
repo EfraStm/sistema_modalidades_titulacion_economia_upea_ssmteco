@@ -38,6 +38,11 @@
 
     <!-- Sin solicitud activa: resultado terminal o presentación de la solicitud -->
     <div v-else class="space-y-6">
+      <HistorialIntentosExamen
+        v-if="intentosHistorial.length"
+        :intentos="intentosHistorial"
+      />
+
       <ExamenActualizacionesKardex v-if="esExamen && tramite && examenAprobado" :tramite="tramite" />
 
       <div v-if="esExamen && tramite?.estado_actual === 'rechazado'" class="rounded-xl bg-red-900/50 border border-red-500/30 p-4 flex items-start gap-3 text-red-400">
@@ -50,7 +55,7 @@
 
       <CierreTramiteConcluido
         v-else-if="examenAprobado"
-        :concluido="titulado"
+        :concluido="examenAprobado"
         :mensaje="titulado ? '' : 'Tu Examen de Grado fue aprobado. Has culminado tu modalidad de titulación y ya no puedes realizar más solicitudes de trámite.'"
       />
 
@@ -166,6 +171,7 @@ import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SubidaPdf from '@/ui/SubidaPdf.vue';
 import SeguimientoExamenGrado from '@/modules/estudiantes/components/SeguimientoExamenGrado.vue';
+import HistorialIntentosExamen from '@/modules/estudiantes/components/HistorialIntentosExamen.vue';
 import ExamenActualizacionesKardex from '../components/ExamenActualizacionesKardex.vue';
 import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExamenStore } from '../stores/examen';
@@ -175,6 +181,7 @@ import {
   esFlujoExamen,
   intentosUsados,
   intentosRestantes,
+  resumenIntentosExamen,
 } from '../utils/flujoExamen';
 
 const tramitesStore = useTramitesStore();
@@ -197,7 +204,6 @@ const FASES_EXAMEN = [
   { id: 'intentos', label: 'Verificación de intentos', icon: 'clipboard' },
   { id: 'habilitacion', label: 'Habilitación HCC', icon: 'shield' },
   { id: 'examenes', label: 'Sorteo y asignación de notas', icon: 'award' },
-  { id: 'reporte', label: 'Reporte final', icon: 'file-text' },
 ];
 
 const tramite = computed(() => tramitesStore.tramiteActivo);
@@ -214,6 +220,9 @@ const otroTramiteEnCurso = computed(
 const usados = computed(() => intentosUsados(tramite.value));
 const restantes = computed(() => intentosRestantes(tramite.value));
 const sinIntentos = computed(() => esExamen.value && restantes.value === 0);
+const intentosHistorial = computed(() =>
+  esExamen.value && tramite.value ? resumenIntentosExamen(tramite.value) : [],
+);
 // Documentos opcionales que aún no se adjuntaron en el formulario.
 const faltantes = computed(() =>
   DOCUMENTOS_SOLICITUD

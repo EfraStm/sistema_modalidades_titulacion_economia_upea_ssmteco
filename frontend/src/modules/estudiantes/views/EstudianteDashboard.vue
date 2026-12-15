@@ -269,9 +269,14 @@ const tramiteTerminado = computed(() => ESTADOS_TERMINALES.includes(tramitesStor
 // El cierre exitoso se muestra como seguimiento concluido, sin la palabra
 // "titulado" en el portal del estudiante.
 const estadoTramiteTexto = computed(() => {
-  const estado = tramitesStore.tramiteActivo?.estado_actual;
+  const tramite = tramitesStore.tramiteActivo;
+  const estado = tramite?.estado_actual;
   if (!estado) return '—';
-  return estado === 'titulado' ? 'SEGUIMIENTO CONCLUIDO' : formatoEstado(estado);
+  const examenConcluido = tramite?.modalidad?.nombre === 'Examen de Grado'
+    && estado === 'aprobado';
+  return estado === 'titulado' || examenConcluido
+    ? 'SEGUIMIENTO CONCLUIDO'
+    : formatoEstado(estado);
 });
 
 // Aprobar cierra la titulación en cualquier modalidad: no se permiten más

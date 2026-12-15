@@ -38,6 +38,7 @@ import {
   esFlujoExamen,
   esReabrible,
   pctExamen,
+  resumenIntentosExamen,
 } from '@/modules/examen/utils/flujoExamen';
 import {
   actualizacionesExcelencia,
@@ -113,9 +114,9 @@ const MODULO_EN_CURSO = {
     examen_teorico_aprobado: 'sorteo_especialidad',
     examen_especialidad_sorteado: 'resolucion_asignacion_notas',
     notas_habilitadas: 'asignacion_notas',
-    notas_asignadas: 'reporte',
-    aprobado: 'reporte',
-    titulado: 'reporte',
+    notas_asignadas: 'asignacion_notas',
+    aprobado: 'asignacion_notas',
+    titulado: 'asignacion_notas',
     rechazado: 'verificacion_intentos',
     examen_teorico_reprobado: 'sorteo_teorico',
     examen_especialidad_reprobado: 'sorteo_especialidad',
@@ -583,6 +584,9 @@ export function resumenSeguimiento(tramite) {
     porcentaje: Math.min(Math.max(Math.round(porcentajeDe(tramite)), 0), 100),
     estadoGlobal: estadoGlobalDe(tramite),
     pasos,
+    // Historial de intentos del Examen de Grado (incluye reprobados e
+    // inasistencias); las demás modalidades no tienen este historial.
+    intentos: esFlujoExamen(tramite) ? resumenIntentosExamen(tramite) : [],
     pasoActual: {
       id: pasoActualId,
       nombre: pasoActual?.nombre || '',

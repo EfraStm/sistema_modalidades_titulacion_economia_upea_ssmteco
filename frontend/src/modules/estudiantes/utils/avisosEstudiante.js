@@ -354,7 +354,7 @@ export function avisosDe(tramite, actualizaciones = []) {
 
 /** Próximo paso del flujo de Examen de Grado, con la forma de `mensajeDeEstado`. */
 function pasoExamen(tramite, estado) {
-  if (['rechazado', 'titulado'].includes(estado)) return null;
+  if (['aprobado', 'rechazado', 'titulado'].includes(estado)) return null;
 
   if (esReabrible(tramite)) {
     return {

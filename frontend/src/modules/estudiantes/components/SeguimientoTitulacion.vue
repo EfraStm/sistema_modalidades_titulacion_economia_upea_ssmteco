@@ -95,6 +95,14 @@
         </div>
       </div>
 
+      <!-- Historial de intentos del Examen de Grado: conserva los exámenes
+           reprobados o no rendidos aunque el trámite se haya reabierto. -->
+      <HistorialIntentosExamen
+        v-if="resumen.intentos?.length"
+        :intentos="resumen.intentos"
+        class="mt-7"
+      />
+
       <!-- Línea de tiempo con el estado de cada paso. -->
       <ol class="mt-7" aria-label="Pasos del trámite de titulación">
         <li
@@ -195,6 +203,7 @@
 // acciones: solo estados, fechas y avisos breves.
 import { computed } from 'vue';
 import AppIcon from '@/ui/AppIcon.vue';
+import HistorialIntentosExamen from './HistorialIntentosExamen.vue';
 
 const props = defineProps({
   // Modelo devuelto por `resumenSeguimiento(tramite)`.

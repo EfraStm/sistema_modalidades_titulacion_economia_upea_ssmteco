@@ -16,7 +16,9 @@ export const ESTADOS_TERMINALES = ['aprobado', 'reprobado', 'rechazado', 'titula
 // reporte) y reprobar NO cierra el flujo, porque el estudiante puede volver a
 // solicitar el examen consumiendo otro intento.
 const TERMINALES_POR_MODALIDAD = {
-  'Examen de Grado': ['rechazado', 'titulado'],
+  // En Examen de Grado el trámite culmina cuando se asigna la calificación
+  // final (promedio); `titulado` se conserva para trámites ya cerrados.
+  'Examen de Grado': ['aprobado', 'rechazado', 'titulado'],
 };
 
 // Estados considerados de éxito/aprobación con tono verde.

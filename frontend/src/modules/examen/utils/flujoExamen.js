@@ -324,10 +324,12 @@ export function modulosExamen(tramite) {
 
 /** Porcentaje de avance (0-100) según los módulos ya resueltos. */
 export function pctExamen(tramite) {
-  const modulos = modulosExamen(tramite);
+  // El reporte lo gestiona KARDEX: la vista del estudiante culmina en la
+  // asignación de la calificación final.
+  const modulos = modulosExamen(tramite).filter((m) => m.id !== MODULO_REPORTE);
   const resueltos = modulos.filter((m) => m.completado).length;
 
-  return Math.round((resueltos / modulos.length) * 100);
+  return modulos.length ? Math.round((resueltos / modulos.length) * 100) : 0;
 }
 
 /**
@@ -341,7 +343,7 @@ export function pctExamen(tramite) {
  */
 export function proximoModuloPendiente(tramite) {
   if (ESTADOS_REAPERIBLES.includes(tramite?.estado_actual)) return -1;
-  if (tramite?.estado_actual === 'rechazado' || tramite?.estado_actual === 'titulado') return -1;
+  if (['aprobado', 'rechazado', 'titulado'].includes(tramite?.estado_actual)) return -1;
 
   return modulosExamen(tramite).findIndex((m) => !m.completado);
 }
@@ -508,15 +510,140 @@ function extraerNotaEspecialidad(registro) {
 export function actualizacionesExamen(tramite) {
   if (!esFlujoExamen(tramite)) return [];
 
-  return modulosExamen(tramite).map((m) => ({
-    id: m.id,
-    label: m.label,
-    badge: badgeDeModulo(m),
-    icon: m.icon,
-    fecha: fechaDeModulo(m),
-    completado: m.completado,
-    campos: camposDeModuloExamen(m, tramite),
-  }));
+  // La vista del estudiante de Examen de Grado no muestra el módulo de
+  // Reporte y titulación; ese cierre lo gestiona únicamente KARDEX.
+  return modulosExamen(tramite)
+    .filter((m) => m.id !== MODULO_REPORTE)
+    .map((m) => ({
+      id: m.id,
+      label: m.label,
+      badge: badgeDeModulo(m),
+      icon: m.icon,
+      fecha: fechaDeModulo(m),
+      completado: m.completado,
+      campos: camposDeModuloExamen(m, tramite),
+    }));
+}
+
+/**
+ * Historial de intentos del Examen de Grado, agrupado por número de intento.
+ *
+ * Cada intento resume ambos exámenes (teórico y especialidad), incluyendo los
+ * casos de reprobación y de inasistencia (`sinRendir`), para que el estudiante
+ * conserve el historial aunque el trámite se haya reabierto o finalizado.
+ *
+ * @param {Object|null} tramite Trámite de Examen de Grado con `historial_examen`.
+ * @returns {Array<Object>} Intentos en orden, con el resumen de cada examen.
+ */
+export function resumenIntentosExamen(tramite) {
+  const filas = historialExamen(tramite);
+  const grupos = new Map();
+
+  filas.forEach((f) => {
+    const n = Number(f.numero_intentos ?? 1);
+    if (!grupos.has(n)) grupos.set(n, []);
+    grupos.get(n).push(f);
+  });
+
+  let resolucionCargada = '';
+  const resultado = [];
+
+  [...grupos.keys()]
+    .sort((a, b) => a - b)
+    .forEach((n, indice) => {
+      const grupo = grupos.get(n);
+      const habilitacion = grupo.find((f) => f.etapa === 'habilitacion_examen');
+      if (habilitacion?.numero_resolucion) resolucionCargada = habilitacion.numero_resolucion;
+
+      const sorteoTeorico = grupo.find((f) => f.etapa === 'sorteo_teorico');
+      const sorteoEspecialidad = grupo.find((f) => f.etapa === 'sorteo_especialidad');
+      const asignacion = [...grupo].reverse().find((f) => f.etapa === 'asignacion_notas');
+      const ultima = grupo[grupo.length - 1];
+
+      const teorico = resumenExamen(tramite, sorteoTeorico, asignacion, 'examen_teorico');
+      const especialidad = resumenExamen(tramite, sorteoEspecialidad, asignacion, 'examen_especialidad');
+
+      resultado.push({
+        numero: n,
+        orden: indice + 1,
+        fecha: ultima?.created_at || '',
+        resolucion: resolucionCargada,
+        enCurso: !asignacion,
+        resultadoFinal: Boolean(asignacion && asignacion.resultado === 'aprobado'),
+        teorico,
+        especialidad,
+        notaFinal: notaFinalExamen({
+          nota_teorico: teorico?.nota,
+          nota_especialidad: especialidad?.nota,
+        }),
+      });
+    });
+
+  return resultado;
+}
+
+/** Resume un examen dentro de un intento (tema, fecha, nota y resultado). */
+function resumenExamen(tramite, sorteo, asignacion, clave) {
+  const conservado = tramite?.hitos?.examen_aprobado?.[clave];
+  const enCurso = !asignacion;
+
+  if (sorteo && sorteo.resultado === 'no_asistio') {
+    return {
+      tema: sorteo.tema,
+      fecha: sorteo.fecha_examen || '',
+      nota: null,
+      resultado: 'reprobado',
+      sinRendir: true,
+    };
+  }
+
+  if (!sorteo && conservado) {
+    return {
+      tema: conservado.tema,
+      fecha: conservado.fecha_examen || '',
+      nota: conservado.nota,
+      resultado: enCurso ? 'conservado' : 'aprobado',
+      sinRendir: false,
+    };
+  }
+
+  const nota = asignacion ? extraerNota(asignacion, clave === 'examen_teorico') : null;
+
+  return {
+    tema: sorteo?.tema || null,
+    fecha: sorteo?.fecha_examen || '',
+    nota,
+    resultado: enCurso ? 'pendiente' : resultadoExamen(asignacion, clave),
+    sinRendir: false,
+  };
+}
+
+/** Aprobación de un examen según el estado con el que cerró la asignación. */
+function resultadoExamen(asignacion, clave) {
+  const estado = asignacion?.nombre_estado || '';
+  if (estado === 'aprobado') return 'aprobado';
+  if (clave === 'examen_teorico') {
+    return estado === 'examen_especialidad_reprobado' ? 'aprobado' : 'reprobado';
+  }
+  return estado === 'examen_teorico_reprobado' ? 'aprobado' : 'reprobado';
+}
+
+/**
+ * Nota del examen desde el registro de asignación de notas.
+ *
+ * La nota del teórico queda en la columna `nota` del registro; la del examen de
+ * especialidad solo vive en la observación oficial que genera el backend
+ * ("examen de especialidad: 78 puntos" / "no asistió").
+ */
+function extraerNota(asignacion, esTeorico) {
+  if (esTeorico) {
+    const nota = asignacion.nota;
+    return nota !== null && nota !== undefined && nota !== '' ? String(nota) : null;
+  }
+
+  const texto = String(asignacion.observaciones || '');
+  const coincidencia = texto.match(/examen de especialidad:\s*(?:([\d.]+)\s*puntos|no asistió)/i);
+  return coincidencia?.[1] || null;
 }
 
 /**

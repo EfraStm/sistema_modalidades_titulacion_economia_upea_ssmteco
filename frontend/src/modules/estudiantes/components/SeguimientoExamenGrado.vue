@@ -9,7 +9,7 @@
             <h2 class="text-base font-extrabold text-white">Mi Examen de Grado</h2>
             <p class="text-xs text-slate-400">
               Estado:
-              <span class="font-bold text-orange-300">{{ formatoEstado(estadoActual) }}</span>
+              <span class="font-bold text-orange-300">{{ exito ? 'Concluido' : formatoEstado(estadoActual) }}</span>
             </p>
           </div>
           <div class="flex items-center gap-2 text-right">
@@ -24,12 +24,15 @@
               :class="tone.tone"
             >
               <AppIcon :name="iconoEstado" :size="13" />
-              {{ tone.label }}
+              {{ exito ? 'Concluido' : tone.label }}
             </span>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- Historial de intentos: se muestra en la parte superior de la vista. -->
+    <HistorialIntentosExamen :intentos="intentos" />
 
     <!-- Intentos agotados: debe volver a solicitar otra modalidad -->
     <div
@@ -98,88 +101,6 @@
       </div>
     </div>
 
-    <!-- Intentos realizados, en tarjetas compactas -->
-    <div class="card overflow-hidden">
-      <div class="h-2 bg-gradient-to-r from-slate-500 to-slate-400"></div>
-      <div class="p-5">
-        <h3 class="text-base font-extrabold text-white inline-flex items-center gap-2">
-          <AppIcon name="clipboard" :size="18" class="text-orange-300" />
-          Mis intentos
-        </h3>
-
-        <ol v-if="intentos.length" class="mt-4 space-y-3">
-          <li
-            v-for="it in intentos"
-            :key="it.numero"
-            class="rounded-xl bg-white/5 ring-1 ring-white/10 p-3.5"
-            :class="{ 'ring-amber-500/40': it.enCurso }"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="font-bold text-white">Intento {{ it.numero }}</h4>
-              <div class="flex items-center gap-2">
-                <span
-                  v-if="it.enCurso"
-                  class="bg-orange-500/20 text-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ring-1 ring-orange-500/30"
-                >
-                  En curso
-                </span>
-                <span
-                  v-else
-                  class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ring-1"
-                  :class="it.resultadoFinal ? 'bg-emerald-500/20 text-emerald-300 ring-emerald-500/30' : 'bg-red-900/50 text-red-400 ring-red-500/30'"
-                >
-                  {{ it.resultadoFinal ? 'Aprobado' : 'Reprobado' }}
-                </span>
-                <span v-if="it.fecha" class="text-[11px] text-slate-400">
-                  {{ fechaHora(it.fecha) }}
-                </span>
-              </div>
-            </div>
-
-            <p v-if="it.resolucion" class="mt-1.5 text-xs text-slate-400">
-              Resolución HCC:
-              <span class="font-semibold text-slate-200">{{ it.resolucion }}</span>
-            </p>
-
-            <dl class="mt-2.5 grid sm:grid-cols-2 gap-2 text-xs">
-              <div class="rounded-lg bg-white/5 px-2.5 py-2">
-                <dt class="dato-label">Examen teórico</dt>
-                <dd class="mt-0.5 font-semibold text-white leading-snug">
-                  {{ it.teorico.tema || '—' }}
-                </dd>
-                <dd class="text-[10px] text-slate-400 mt-0.5">
-                  <template v-if="it.teorico.fecha">Fecha: {{ fechaCorta(it.teorico.fecha) }} · </template>
-                  <span :class="notaClase(it.teorico)">
-                    {{ textoNota(it.teorico) }}
-                  </span>
-                </dd>
-              </div>
-              <div class="rounded-lg bg-white/5 px-2.5 py-2">
-                <dt class="dato-label">Examen de especialidad</dt>
-                <dd class="mt-0.5 font-semibold text-white leading-snug">
-                  {{ it.especialidad.tema || '—' }}
-                </dd>
-                <dd class="text-[10px] text-slate-400 mt-0.5">
-                  <template v-if="it.especialidad.fecha">Fecha: {{ fechaCorta(it.especialidad.fecha) }} · </template>
-                  <span :class="notaClase(it.especialidad)">
-                    {{ textoNota(it.especialidad) }}
-                  </span>
-                </dd>
-              </div>
-            </dl>
-
-            <p v-if="it.notaFinal !== null" class="mt-2 text-xs text-orange-200">
-              Nota final (promedio): <strong>{{ it.notaFinal }}</strong> / 100
-            </p>
-          </li>
-        </ol>
-
-        <div v-else class="mt-4 rounded-xl border border-dashed border-white/20 bg-white/5 px-3 py-4 text-center text-sm text-slate-400">
-          Aún no hay intentos registrados.
-        </div>
-      </div>
-    </div>
-
     <!-- Última actualización del trámite, en una sola tarjeta -->
     <div class="card overflow-hidden">
       <div class="p-5">
@@ -226,15 +147,16 @@ import { computed } from 'vue';
 import { formatoEstado, statusGlobal, toneEstado } from '@/modules/tramites';
 import {
   MAXIMO_INTENTOS,
-  historialExamen,
-  intentosUsados,
-  intentosRestantes,
   esReabrible,
   modulosExamen,
   datosDeModulo,
   notaFinalExamen,
+  resumenIntentosExamen,
+  intentosUsados,
+  intentosRestantes,
 } from '@/modules/examen/utils/flujoExamen';
 import AppIcon from '@/ui/AppIcon.vue';
+import HistorialIntentosExamen from './HistorialIntentosExamen.vue';
 
 const props = defineProps({
   tramite: { type: Object, required: true },
@@ -314,16 +236,18 @@ const ultimaActualizacion = computed(() => {
  * esencial que se muestra debajo del título (resolución, tema/fecha, resultado).
  */
 const modulos = computed(() =>
-  modulosExamen(props.tramite).map((m) => {
-    const badge = estadoModulo(m);
-    return {
-      ...m,
-      badge,
-      datos: datosModulo(m),
-      ring: badge.ring,
-      icono: m.completado ? 'text-emerald-300' : 'text-red-300',
-    };
-  }),
+  modulosExamen(props.tramite)
+    .filter((m) => m.id !== 'reporte')
+    .map((m) => {
+      const badge = estadoModulo(m);
+      return {
+        ...m,
+        badge,
+        datos: datosModulo(m),
+        ring: badge.ring,
+        icono: m.completado ? 'text-emerald-300' : 'text-red-300',
+      };
+    }),
 );
 
 /** Badge de estado de un módulo: Listo, En curso, Reprobado, Reabierto o Pendiente. */
@@ -397,138 +321,11 @@ function datosModulo(m) {
   }
 }
 
-/**
- * Agrupa el historial por intento (`numero_intentos` de cada fila) y resume cada
- * ronda con su resolución vigente, temas, fechas, notas y resultado.
- */
-const intentos = computed(() => {
-  const filas = historialExamen(props.tramite);
-  const grupos = new Map();
+// Historial de intentos: se conserva también después de reprobar, no asistir
+// o reabrir el trámite.
+const intentos = computed(() => resumenIntentosExamen(props.tramite));
 
-  filas.forEach((f) => {
-    const n = Number(f.numero_intentos ?? 1);
-    if (!grupos.has(n)) grupos.set(n, []);
-    grupos.get(n).push(f);
-  });
-
-  let resolucionCargada = '';
-  const resultado = [];
-
-  [...grupos.keys()]
-    .sort((a, b) => a - b)
-    .forEach((n) => {
-      const grupo = grupos.get(n);
-      const habilitacion = grupo.find((f) => f.etapa === 'habilitacion_examen');
-      if (habilitacion?.numero_resolucion) resolucionCargada = habilitacion.numero_resolucion;
-
-      const sorteoTeorico = grupo.find((f) => f.etapa === 'sorteo_teorico');
-      const sorteoEspecialidad = grupo.find((f) => f.etapa === 'sorteo_especialidad');
-      const asignacion = [...grupo].reverse().find((f) => f.etapa === 'asignacion_notas');
-      const ultima = grupo[grupo.length - 1];
-
-      const teorico = resumenExamen(sorteoTeorico, asignacion, 'examen_teorico');
-      const especialidad = resumenExamen(sorteoEspecialidad, asignacion, 'examen_especialidad');
-
-      resultado.push({
-        numero: n,
-        fecha: ultima?.created_at || '',
-        resolucion: resolucionCargada,
-        enCurso: !asignacion,
-        resultadoFinal: Boolean(asignacion && asignacion.resultado === 'aprobado'),
-        teorico,
-        especialidad,
-        notaFinal: notaFinalIntento(teorico, especialidad),
-      });
-    });
-
-  return resultado;
-});
-
-/**
- * Resume un examen dentro de un intento: tema, fecha, nota y resultado.
- *
- * `conservado`: un examen ya aprobado en esta resolución no vuelve a sortearse
- * en los intentos siguientes, así que su tema/nota se leen de
- * `hitos.examen_aprobado` (fuente de verdad de los aprobados).
- */
-function resumenExamen(sorteo, asignacion, clave) {
-  const conservado = props.tramite?.hitos?.examen_aprobado?.[clave];
-  const enCurso = !asignacion;
-
-  if (sorteo && sorteo.resultado === 'no_asistio') {
-    return { tema: sorteo.tema, fecha: sorteo.fecha_examen || '', nota: null, resultado: 'reprobado', sinRendir: true };
-  }
-
-  if (!sorteo && conservado) {
-    return {
-      tema: conservado.tema,
-      fecha: conservado.fecha_examen || '',
-      nota: conservado.nota,
-      resultado: enCurso ? 'conservado' : 'aprobado',
-      sinRendir: false,
-    };
-  }
-
-  const nota = asignacion ? extraerNota(asignacion, clave === 'examen_teorico') : null;
-
-  return {
-    tema: sorteo?.tema || null,
-    fecha: sorteo?.fecha_examen || '',
-    nota,
-    resultado: enCurso ? 'pendiente' : resultadoExamen(asignacion, clave),
-    sinRendir: false,
-  };
-}
-
-/** Aprobación de un examen según el estado con el que cerró la asignación. */
-function resultadoExamen(asignacion, clave) {
-  const estado = asignacion?.nombre_estado || '';
-  if (estado === 'aprobado') return 'aprobado';
-  if (clave === 'examen_teorico') return estado === 'examen_especialidad_reprobado' ? 'aprobado' : 'reprobado';
-  return estado === 'examen_teorico_reprobado' ? 'aprobado' : 'reprobado';
-}
-
-/**
- * Nota del examen desde el registro de asignación de notas.
- *
- * La nota del teórico queda en la columna `nota` del registro; la del examen de
- * especialidad solo vive en la observación oficial que genera el backend
- * ("examen de especialidad: 78 puntos" / "no asistió").
- */
-function extraerNota(asignacion, esTeorico) {
-  if (esTeorico) {
-    const nota = asignacion.nota;
-    return nota !== null && nota !== undefined && nota !== '' ? String(nota) : null;
-  }
-
-  const texto = String(asignacion.observaciones || '');
-  const coincidencia = texto.match(/examen de especialidad:\s*(?:([\d.]+)\s*puntos|no asistió)/i);
-  return coincidencia?.[1] || null;
-}
-
-/** Promedio del intento; falta si alguno de los dos exámenes no tiene nota. */
-function notaFinalIntento(teorico, especialidad) {
-  return notaFinalExamen({
-    nota_teorico: teorico?.nota,
-    nota_especialidad: especialidad?.nota,
-  });
-}
-
-function textoNota(examen) {
-  if (examen.sinRendir) return 'No asistió';
-  if (examen.resultado === 'pendiente') return 'Nota pendiente';
-  if (examen.resultado === 'conservado') return `Aprobado en intento anterior (Nota ${examen.nota})`;
-  if (examen.nota === null) return examen.resultado === 'aprobado' ? 'Aprobado' : 'Reprobado';
-  return `${examen.resultado === 'aprobado' ? 'Aprobado' : 'Reprobado'} — Nota ${examen.nota}`;
-}
-
-function notaClase(examen) {
-  if (examen.resultado === 'aprobado' || examen.resultado === 'conservado') return 'text-emerald-300';
-  if (examen.resultado === 'pendiente') return 'text-orange-300';
-  return 'text-red-400';
-}
-
-/** Formatea una fecha ISO en formato corto local (dd mmm yyyy, hh:mm). */
+/** Formatea una fecha en formato corto local (dd mmm yyyy, hh:mm). */
 function fechaHora(iso) {
   if (!iso) return '';
   return new Date(iso).toLocaleString('es-BO', {
