@@ -25,7 +25,7 @@
       <p class="text-sm text-slate-500 mt-1">
         {{ kardexStore.errorMessage || 'Verifica tu sesión o intenta de nuevo.' }}
       </p>
-      <button class="kardex-btn-ghost mt-4" @click="recargar">
+      <button class="btn-ghost text-sm px-4 py-2.5 mt-4" @click="recargar">
         <AppIcon name="loader" :size="16" />
         Reintentar
       </button>
@@ -62,7 +62,7 @@
               </button>
             </div>
           </div>
-          <button class="kardex-btn-ghost shrink-0" type="button" @click="irARegistro">
+          <button class="btn-ghost text-sm px-4 py-2.5 shrink-0" type="button" @click="irARegistro">
             <AppIcon name="user-plus" :size="16" />
             Ir al registro
           </button>
@@ -101,7 +101,7 @@
           </div>
           <button
             v-if="listaOtrasTitulaciones.length"
-            class="kardex-btn-ghost shrink-0"
+            class="btn-ghost text-sm px-4 py-2.5 shrink-0"
             type="button"
             title="Ir al módulo de la modalidad más reciente"
             @click="irAModalidad"
@@ -405,30 +405,5 @@ const recargar = async () => {
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
-}
-
-/* Botón secundario para superficies claras (el btn-ghost global es oscuro). */
-.kardex-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #334155;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-.kardex-btn-ghost:hover {
-  color: #f36f16;
-  border-color: #f8c79e;
-  background-color: #fff7f1;
-}
-.kardex-btn-ghost:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 </style>

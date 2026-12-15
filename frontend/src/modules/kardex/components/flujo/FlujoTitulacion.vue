@@ -64,13 +64,11 @@
         <div v-if="puedeCorregir(m)" class="flex justify-end -mb-2">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide ring-1 transition"
-            :class="editandoId === m.id
-              ? 'bg-orange-500/15 text-orange-200 ring-orange-500/40 hover:bg-orange-500/25'
-              : 'bg-white/5 text-slate-200 ring-white/15 hover:bg-white/10'"
+            class="px-3 py-1.5 text-xs"
+            :class="editandoId === m.id ? 'btn-primary' : 'btn-ghost'"
             @click="seleccionarModulo(m.id)"
           >
-            <AppIcon :name="editandoId === m.id ? 'x' : 'pencil'" :size="13" />
+            <AppIcon :name="editandoId === m.id ? 'x' : 'pencil'" :size="14" />
             {{ editandoId === m.id ? 'Cancelar corrección' : 'Corregir' }}
           </button>
         </div>

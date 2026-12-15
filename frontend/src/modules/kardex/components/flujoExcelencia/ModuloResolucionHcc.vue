@@ -105,11 +105,10 @@
       </label>
 
       <div class="flex justify-end">
-        <button type="submit" class="btn-warm px-6" :disabled="cargando">
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="shield" :size="18" />
-            <span class="uppercase tracking-wide">Guardar calificación</span>
-
+        <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando">
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="shield" :size="16" />
+          Guardar calificación
         </button>
       </div>
     </form>

@@ -98,13 +98,13 @@
         </div>
         <button
           type="button"
-          class="btn-warm px-5"
+          class="btn-primary text-sm px-4 py-2.5"
           :disabled="cargando || restantes === 0"
           @click="reabrir"
         >
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="pencil" :size="18" />
-          <span class="uppercase tracking-wide">Reabrir examen</span>
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="pencil" :size="16" />
+          Reabrir examen
         </button>
       </div>
     </div>

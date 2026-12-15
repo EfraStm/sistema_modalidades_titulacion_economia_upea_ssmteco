@@ -37,9 +37,9 @@
             :href="assetUrl(datos.resolucion_tema.ruta)"
             target="_blank"
             rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
           >
-            <AppIcon name="link" :size="13" />
+            <AppIcon name="link" :size="14" />
             Ver
           </a>
         </div>
@@ -84,16 +84,16 @@
             :href="assetUrl(datos.resolucion_tutor.ruta)"
             target="_blank"
             rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
           >
-            <AppIcon name="link" :size="13" />
+            <AppIcon name="link" :size="14" />
             Ver
           </a>
         </div>
       </section>
 
       <section
-        v-if="mostrarNotaNumerica ? datos.nota_suficiencia_tutor_numero != null : false || datos.fecha_nota_suficiencia || datos.nota_suficiencia_tutor?.nombre"
+        v-if="tieneNotaSuficiencia"
         class="space-y-3 pt-4 border-t border-white/10"
       >
         <h5 class="text-xs font-bold uppercase tracking-wider text-orange-300 flex items-center gap-1.5">
@@ -106,6 +106,25 @@
             <dd class="text-sm font-semibold text-white mt-0.5">{{ fechaLegible(datos.fecha_nota_suficiencia) || '—' }}</dd>
           </div>
         </dl>
+        <div
+          v-if="datos.nota_suficiencia_tutor?.nombre"
+          class="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
+        >
+          <span class="flex items-center gap-2 text-sm text-slate-200 min-w-0">
+            <AppIcon name="file-text" :size="15" class="text-orange-300 shrink-0" />
+            <span class="truncate">{{ datos.nota_suficiencia_tutor.nombre }}</span>
+          </span>
+          <a
+            v-if="datos.nota_suficiencia_tutor.ruta"
+            :href="assetUrl(datos.nota_suficiencia_tutor.ruta)"
+            target="_blank"
+            rel="noopener"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
+          >
+            <AppIcon name="link" :size="14" />
+            Ver
+          </a>
+        </div>
       </section>
     </div>
 
@@ -141,9 +160,9 @@
             :href="assetUrl(documento.archivo.ruta)"
             target="_blank"
             rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
           >
-            <AppIcon name="link" :size="13" />
+            <AppIcon name="link" :size="14" />
             Ver
           </a>
         </div>
@@ -217,8 +236,8 @@
             class="hidden"
             @change="handleResolucionTema"
           />
-          <span class="btn-ghost !py-2 pointer-events-none">
-            <AppIcon name="plus" :size="15" />
+          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+            <AppIcon name="plus" :size="14" />
             Adjuntar
           </span>
         </label>
@@ -286,8 +305,8 @@
             class="hidden"
             @change="handleResolucion"
           />
-          <span class="btn-ghost !py-2 pointer-events-none">
-            <AppIcon name="plus" :size="15" />
+          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+            <AppIcon name="plus" :size="14" />
             Subir
           </span>
         </label>
@@ -336,7 +355,7 @@
       </div>
 
       <div class="sm:col-span-2 flex justify-end pt-1">
-        <button type="button" class="btn-ghost px-5" :disabled="cargando" @click="guardar('designacion')">
+        <button type="button" class="btn-ghost text-sm px-4 py-2.5" :disabled="cargando" @click="guardar('designacion')">
           <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
           <AppIcon v-else name="check" :size="16" />
           <span>Guardar cambios de la designación</span>
@@ -381,8 +400,8 @@
             class="hidden"
             @change="handleNotaSuficiencia"
           />
-          <span class="btn-ghost !py-2 pointer-events-none">
-            <AppIcon name="plus" :size="15" />
+          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+            <AppIcon name="plus" :size="14" />
             Adjuntar
           </span>
         </label>
@@ -392,10 +411,10 @@
       </div>
 
       <div class="sm:col-span-2 flex justify-end pt-1">
-        <button type="button" class="btn-warm px-6" :disabled="cargando" @click="guardar('suficiencia')">
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="check" :size="18" />
-          <span class="uppercase tracking-wide">Guardar y actualizar</span>
+        <button type="button" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando" @click="guardar('suficiencia')">
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="check" :size="16" />
+          Guardar y actualizar
         </button>
       </div>
 
@@ -437,7 +456,6 @@ const form = reactive({
   fecha_resolucion: props.datos?.fecha_resolucion || '',
   numero_resolucion_tutor: props.datos?.numero_resolucion_tutor || '',
   fecha_resolucion_tutor: props.datos?.fecha_resolucion_tutor || '',
-  nota_suficiencia_tutor_numero: props.datos?.nota_suficiencia_tutor_numero ?? '',
   fecha_nota_suficiencia: props.datos?.fecha_nota_suficiencia || '',
   tema_investigacion: props.datos?.tema_investigacion || '',
   tutor_id: props.datos?.tutor_id || '',
@@ -454,7 +472,6 @@ const firmaDatosServidor = computed(() => JSON.stringify({
   fecha_resolucion: props.datos?.fecha_resolucion || '',
   numero_resolucion_tutor: props.datos?.numero_resolucion_tutor || '',
   fecha_resolucion_tutor: props.datos?.fecha_resolucion_tutor || '',
-  nota_suficiencia_tutor_numero: props.datos?.nota_suficiencia_tutor_numero ?? '',
   fecha_nota_suficiencia: props.datos?.fecha_nota_suficiencia || '',
   tema_investigacion: props.datos?.tema_investigacion || '',
   tutor_id: props.datos?.tutor_id || '',
@@ -477,8 +494,10 @@ const archivoResolucionTema = ref(null);
 const archivoNotaSuficiencia = ref(null);
 
 const hoyISO = computed(() => new Date().toISOString().slice(0, 10));
-const esTrabajoDirigido = computed(() => props.tramite?.modalidad?.nombre === 'Trabajo Dirigido');
-const mostrarNotaNumerica = computed(() => !esTrabajoDirigido.value);
+const tieneNotaSuficiencia = computed(() => (
+  Boolean(props.datos?.fecha_nota_suficiencia)
+  || Boolean(props.datos?.nota_suficiencia_tutor?.nombre)
+));
 const tutorElegido = computed(() => props.docentes.find((d) => d.id_docente === Number(form.tutor_id)));
 const debeAprobarPerfil = computed(
   () => props.tramite?.estado_actual === 'pendiente_concejo_universitario' && !props.completado,
@@ -571,7 +590,6 @@ function obtenerDatos() {
     fecha_resolucion: form.fecha_resolucion,
     numero_resolucion_tutor: prefijarNumeroResolucion(form.numero_resolucion_tutor),
     fecha_resolucion_tutor: form.fecha_resolucion_tutor,
-    nota_suficiencia_tutor_numero: mostrarNotaNumerica.value ? form.nota_suficiencia_tutor_numero : null,
     fecha_nota_suficiencia: form.fecha_nota_suficiencia,
     tema_investigacion: form.tema_investigacion.trim(),
     tutor_id: form.tutor_id,
@@ -651,7 +669,6 @@ watch(
       form.fecha_resolucion = props.datos.fecha_resolucion || '';
       form.numero_resolucion_tutor = props.datos.numero_resolucion_tutor || '';
       form.fecha_resolucion_tutor = props.datos.fecha_resolucion_tutor || '';
-      form.nota_suficiencia_tutor_numero = props.datos.nota_suficiencia_tutor_numero ?? '';
       form.fecha_nota_suficiencia = props.datos.fecha_nota_suficiencia || '';
       form.tema_investigacion = props.datos.tema_investigacion
         || String(props.tituloPerfil || '').trim()

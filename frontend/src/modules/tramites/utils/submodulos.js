@@ -51,8 +51,9 @@ function miembrosCon(tribunal, dato) {
   }).length;
 }
 
+const confirmado = (valor) => valor === true || valor === 1 || valor === '1';
 const tieneNombre = (miembro) => Boolean(miembro?.nombre);
-const tieneNota = (miembro) => Boolean(miembro?.nota_suficiencia?.nombre || miembro?.nota_suficiencia_entregada);
+const tieneNota = (miembro) => Boolean(miembro?.nota_suficiencia?.nombre) || confirmado(miembro?.nota_suficiencia_entregada);
 
 /**
  * Submódulos del flujo de titulación con su estado de avance.

@@ -147,13 +147,13 @@
           </p>
           <button
             type="button"
-            class="btn-primary shrink-0 justify-center"
+            class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center"
             :disabled="form.titulo.trim().length < 10 || kardexStore.verificandoTitulo"
             @click="verificarTitulo"
           >
             <AppIcon v-if="kardexStore.verificandoTitulo" name="loader" :size="16" class="animate-spin" />
             <AppIcon v-else name="shield" :size="16" />
-            <span class="uppercase tracking-wide">Verificar</span>
+            Verificar
           </button>
         </div>
         <p v-if="tituloSinVerificar" class="mt-2 flex items-center gap-1.5 text-xs text-amber-300">
@@ -206,8 +206,8 @@
                     <span v-if="c.modalidad"> · {{ c.modalidad }}</span>
                   </p>
                 </div>
-                <button type="button" class="btn-ghost shrink-0" @click="emitir('consultar-coincidencia', c)">
-                  <AppIcon name="search" :size="15" />
+                <button type="button" class="btn-ghost text-sm px-4 py-2.5 shrink-0" @click="emitir('consultar-coincidencia', c)">
+                  <AppIcon name="search" :size="16" />
                   Ver trámite
                 </button>
               </div>
@@ -215,8 +215,8 @@
           </ul>
 
           <div class="mt-3 flex justify-end">
-            <button type="button" class="btn-ghost" @click="kardexStore.limpiarVerificacionTitulo()">
-              <AppIcon name="x" :size="15" />
+            <button type="button" class="btn-ghost text-sm px-4 py-2.5" @click="kardexStore.limpiarVerificacionTitulo()">
+              <AppIcon name="x" :size="16" />
               Limpiar
             </button>
           </div>
@@ -261,9 +261,9 @@
               :href="assetUrl(form.documentos[d.tipo].archivo.ruta)"
               target="_blank"
               rel="noopener"
-              class="btn-ghost !py-1.5 text-xs shrink-0"
+              class="btn-ghost px-3 py-1.5 text-xs shrink-0"
             >
-              <AppIcon name="link" :size="13" />
+              <AppIcon name="link" :size="14" />
               Ver PDF
             </a>
           </div>
@@ -299,12 +299,12 @@
       <div class="mt-4 flex justify-end">
         <button
           type="submit"
-          class="btn-warm justify-center"
+          class="btn-primary text-sm px-4 py-2.5 justify-center"
           :disabled="cargando || tituloDuplicado || tituloSinVerificar"
         >
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="send" :size="18" />
-          <span class="uppercase tracking-wide">Remitir al HCC</span>
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="send" :size="16" />
+          Remitir al HCC
         </button>
       </div>
     </form>

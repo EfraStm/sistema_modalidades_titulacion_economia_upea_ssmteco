@@ -63,9 +63,9 @@
             :href="assetUrl(datos.resolucion_defensa.ruta)"
             target="_blank"
             rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
           >
-            <AppIcon name="link" :size="13" />
+            <AppIcon name="link" :size="14" />
             Ver PDF
           </a>
         </div>
@@ -230,8 +230,8 @@
                   class="hidden"
                   @change="handleArchivoResolucion"
                 />
-                <span class="btn-ghost !py-2 pointer-events-none">
-                  <AppIcon name="plus" :size="15" />
+                <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+                  <AppIcon name="plus" :size="14" />
                   Subir
                 </span>
               </label>
@@ -250,9 +250,9 @@
         </ul>
 
         <div class="flex justify-end">
-          <button type="submit" class="btn-warm px-6">
-            <AppIcon name="check" :size="18" />
-            <span class="uppercase tracking-wide">Continuar a empastados y CD</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5">
+            <AppIcon name="check" :size="16" />
+            Continuar a empastados y CD
           </button>
         </div>
       </div>
@@ -288,10 +288,10 @@
         </ul>
 
         <div class="flex justify-end">
-          <button type="submit" class="btn-warm px-6" :disabled="cargando">
-            <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="check" :size="18" />
-            <span class="uppercase tracking-wide">Guardar empastados y CD</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando">
+            <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+            <AppIcon v-else name="check" :size="16" />
+            Guardar empastados y CD
           </button>
         </div>
       </div>
@@ -377,19 +377,19 @@
         <div class="flex flex-wrap justify-end gap-2">
           <button
             type="button"
-            class="btn-ghost px-5"
+            class="btn-ghost text-sm px-4 py-2.5"
             :disabled="cargando || (!form.fecha_defensa && !props.datos?.fecha_defensa)"
             title="Guarda la fecha de defensa y mantiene el módulo abierto para registrar la nota final"
             @click="guardarFechaDefensa"
           >
-            <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="calendar" :size="18" />
-            <span class="uppercase tracking-wide">Guardar fecha de defensa</span>
+            <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+            <AppIcon v-else name="calendar" :size="16" />
+            Guardar fecha de defensa
           </button>
-          <button type="submit" class="btn-warm px-6" :disabled="cargando || (hayReprobada && !confirmoReprobado)">
-            <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="check" :size="18" />
-            <span class="uppercase tracking-wide">Guardar y finalizar</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando || (hayReprobada && !confirmoReprobado)">
+            <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+            <AppIcon v-else name="check" :size="16" />
+            Guardar y finalizar
           </button>
         </div>
       </div>

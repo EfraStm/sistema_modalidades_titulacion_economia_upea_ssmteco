@@ -32,12 +32,12 @@
         </div>
         <button
           type="submit"
-          class="btn-primary shrink-0 justify-center"
+          class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center"
           :disabled="!identificador.trim() || kardexStore.cargando"
         >
-          <AppIcon v-if="kardexStore.cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="search" :size="18" />
-          <span class="uppercase tracking-wide">Buscar</span>
+          <AppIcon v-if="kardexStore.cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="search" :size="16" />
+          Buscar
         </button>
       </div>
     </form>
@@ -79,7 +79,7 @@
               </span>
             </div>
           </div>
-          <button class="btn-ghost shrink-0" @click="reiniciar">
+          <button class="btn-ghost text-sm px-4 py-2.5 shrink-0" @click="reiniciar">
             <AppIcon name="x" :size="16" />
             Limpiar
           </button>
@@ -93,7 +93,7 @@
         title="El postulante aún no tiene un trámite asignado"
         message="Regístrelo en el módulo de Registro de Postulante para asignarle la modalidad de Examen de Grado."
       >
-        <router-link :to="{ name: 'KardexRegistroPostulante' }" class="btn-warm">
+        <router-link :to="{ name: 'KardexRegistroPostulante' }" class="btn-primary text-sm px-4 py-2.5">
           <AppIcon name="user-plus" :size="16" />
           Ir a Registro de Postulante
         </router-link>

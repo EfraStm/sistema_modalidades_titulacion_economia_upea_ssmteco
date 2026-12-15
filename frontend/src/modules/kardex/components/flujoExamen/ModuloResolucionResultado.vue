@@ -59,10 +59,10 @@
       </ul>
 
       <div class="flex justify-end">
-        <button type="submit" class="btn-warm px-6" :disabled="cargando">
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="file-text" :size="18" />
-          <span class="uppercase tracking-wide">Aprobar resultado</span>
+        <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando">
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="file-text" :size="16" />
+          Aprobar resultado
         </button>
       </div>
     </form>

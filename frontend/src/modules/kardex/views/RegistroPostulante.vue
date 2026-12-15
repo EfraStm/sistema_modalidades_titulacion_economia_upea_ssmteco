@@ -71,12 +71,12 @@
         </div>
         <button
           type="submit"
-          class="btn-primary shrink-0 justify-center"
+          class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center"
           :disabled="!identificador.trim() || kardexStore.cargando"
         >
-          <AppIcon v-if="kardexStore.cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="search" :size="18" />
-          <span class="uppercase tracking-wide">Buscar</span>
+          <AppIcon v-if="kardexStore.cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="search" :size="16" />
+          Buscar
         </button>
       </div>
     </form>
@@ -125,7 +125,7 @@
               </span>
             </div>
           </div>
-          <button class="btn-ghost shrink-0" @click="reiniciar">
+          <button class="btn-ghost text-sm px-4 py-2.5 shrink-0" @click="reiniciar">
             <AppIcon name="x" :size="16" />
             Limpiar
           </button>
@@ -161,15 +161,13 @@
           Se crea el usuario y la contraseña temporal del postulante. Esta etapa no inicia ningún trámite.
         </p>
         <button
-          class="btn-primary mt-5 w-full sm:w-auto justify-center"
+          class="btn-primary text-sm px-4 py-2.5 mt-5 w-full sm:w-auto justify-center"
           :disabled="kardexStore.cargando"
           @click="generar"
         >
-          <AppIcon v-if="kardexStore.cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="zap" :size="18" />
-          <span class="uppercase tracking-wide">
-            {{ kardexStore.postulante.tiene_cuenta ? 'Verificar credenciales existentes' : 'Generar credenciales' }}
-          </span>
+          <AppIcon v-if="kardexStore.cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="zap" :size="16" />
+          {{ kardexStore.postulante.tiene_cuenta ? 'Verificar credenciales existentes' : 'Generar credenciales' }}
         </button>
       </section>
 
@@ -201,7 +199,7 @@
             <p class="text-[11px] uppercase tracking-wider text-orange-300 font-semibold">Usuario</p>
             <p class="font-mono text-lg font-bold mt-1 break-all">{{ kardexStore.credenciales.username }}</p>
             <button
-              class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-orange-300 hover:text-orange-200 transition"
+              class="btn-ghost px-3 py-1.5 text-xs mt-2"
               @click="copiar(kardexStore.credenciales.username)"
             >
               <AppIcon name="clipboard" :size="14" /> Copiar
@@ -213,7 +211,7 @@
               {{ kardexStore.credenciales.password }}
             </p>
             <p v-else class="text-slate-400 mt-1 text-sm">—</p>
-            <button v-if="kardexStore.credenciales.password" class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-orange-300 hover:text-orange-200 transition" @click="copiar(kardexStore.credenciales.password)">
+            <button v-if="kardexStore.credenciales.password" class="btn-ghost px-3 py-1.5 text-xs mt-2" @click="copiar(kardexStore.credenciales.password)">
               <AppIcon name="clipboard" :size="14" /> Copiar
             </button>
           </div>
@@ -222,19 +220,19 @@
         <div class="flex flex-col sm:flex-row gap-3 mt-5">
           <button
             type="button"
-            class="btn-primary w-full sm:w-auto justify-center"
+            class="btn-primary text-sm px-4 py-2.5 w-full sm:w-auto justify-center"
             @click="siguienteSolicitud"
           >
-            <AppIcon name="user-plus" :size="18" />
-            <span class="uppercase tracking-wide">Siguiente solicitud</span>
+            <AppIcon name="user-plus" :size="16" />
+            Siguiente solicitud
           </button>
           <button
             type="button"
-            class="btn-ghost w-full sm:w-auto justify-center"
+            class="btn-ghost text-sm px-4 py-2.5 w-full sm:w-auto justify-center"
             @click="finalizar"
           >
-            <AppIcon name="check" :size="18" />
-            <span class="uppercase tracking-wide">Finalizar</span>
+            <AppIcon name="check" :size="16" />
+            Finalizar
           </button>
         </div>
       </div>
@@ -260,7 +258,8 @@
               Estado:
               <strong class="text-white">{{ kardexStore.tramite ? formatoEstado(kardexStore.tramite.estado_actual) : 'Sin trámite asignado' }}</strong>
             </span>
-            <button class="text-xs font-semibold text-orange-300 hover:text-orange-200 transition" @click="verificar">
+            <button class="btn-ghost px-3 py-1.5 text-xs" @click="verificar">
+              <AppIcon name="refresh" :size="14" />
               Verificar nuevamente
             </button>
           </div>
@@ -308,10 +307,10 @@
                     :href="assetUrl(doc.ruta_archivo)"
                     target="_blank"
                     rel="noopener"
-                    class="btn-ghost !py-1.5 text-xs shrink-0"
+                    class="btn-ghost px-3 py-1.5 text-xs shrink-0"
                     @click.stop
                   >
-                    <AppIcon name="link" :size="13" />
+                    <AppIcon name="link" :size="14" />
                     Ver PDF
                   </a>
                 </label>
@@ -332,19 +331,17 @@
                 placeholder="Observaciones de la verificación de la documentación recepcionada..."
               ></textarea>
               <button
-                class="btn-primary mt-4 w-full sm:w-auto justify-center"
+                class="btn-primary text-sm px-4 py-2.5 mt-4 w-full sm:w-auto justify-center"
                 :disabled="remitiendo || !puedeRemitir"
                 @click="remitirAlHcc"
               >
-                <AppIcon v-if="remitiendo" name="loader" :size="18" class="animate-spin" />
-                <AppIcon v-else name="send" :size="18" />
-                <span class="uppercase tracking-wide">
-                  {{ esExamen
-                    ? 'Verificado: continuar a Examen de Grado'
-                    : esExcelencia
-                      ? 'Verificado: continuar a Excelencia Académica'
-                      : 'Acusar recibido y remitir al HCC' }}
-                </span>
+                <AppIcon v-if="remitiendo" name="loader" :size="16" class="animate-spin" />
+                <AppIcon v-else name="send" :size="16" />
+                {{ esExamen
+                  ? 'Verificado: continuar a Examen de Grado'
+                  : esExcelencia
+                    ? 'Verificado: continuar a Excelencia Académica'
+                    : 'Acusar recibido y remitir al HCC' }}
               </button>
             </div>
 
@@ -383,13 +380,13 @@
             </div>
 
             <button
-              class="btn-primary mt-5 w-full sm:w-auto justify-center"
+              class="btn-primary text-sm px-4 py-2.5 mt-5 w-full sm:w-auto justify-center"
               :disabled="!seleccion || kardexStore.cargando"
               @click="asignar"
             >
-              <AppIcon v-if="kardexStore.cargando" name="loader" :size="18" class="animate-spin" />
-              <AppIcon v-else name="graduation" :size="18" />
-              <span class="uppercase tracking-wide">Asignar modalidad</span>
+              <AppIcon v-if="kardexStore.cargando" name="loader" :size="16" class="animate-spin" />
+              <AppIcon v-else name="graduation" :size="16" />
+              Asignar modalidad
             </button>
           </template>
         </div>

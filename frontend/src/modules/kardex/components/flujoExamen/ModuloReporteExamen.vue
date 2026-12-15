@@ -1,9 +1,9 @@
 <template>
   <div class="card inline-flex p-3" aria-label="Reporte">
-    <button type="button" class="btn-warm px-6" :disabled="generando" @click="generar">
-      <AppIcon v-if="generando" name="loader" :size="18" class="animate-spin" />
-      <AppIcon v-else name="file-text" :size="18" />
-      <span class="uppercase tracking-wide">Generar reporte</span>
+    <button type="button" class="btn-primary text-sm px-4 py-2.5" :disabled="generando" @click="generar">
+      <AppIcon v-if="generando" name="loader" :size="16" class="animate-spin" />
+      <AppIcon v-else name="file-text" :size="16" />
+      Generar reporte
     </button>
   </div>
 

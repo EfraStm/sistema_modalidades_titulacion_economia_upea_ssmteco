@@ -15,7 +15,7 @@
       </div>
 
       <button
-        class="btn-warm"
+        class="btn-primary text-sm px-4 py-2.5"
         :disabled="!reporte || generandoPdf"
         @click="descargarPdf"
       >
@@ -56,11 +56,11 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 mt-4">
-        <button class="btn-ghost" :disabled="cargando" @click="limpiarFiltros">
+        <button class="btn-ghost text-sm px-4 py-2.5" :disabled="cargando" @click="limpiarFiltros">
           <AppIcon name="refresh" :size="16" />
           Limpiar
         </button>
-        <button class="btn-warm" :disabled="cargando" @click="generarReporte">
+        <button class="btn-primary text-sm px-4 py-2.5" :disabled="cargando" @click="generarReporte">
           <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
           <AppIcon v-else name="search" :size="16" />
           Generar reporte

@@ -55,14 +55,14 @@
       </dl>
 
       <div class="flex flex-col sm:flex-row gap-2">
-        <button type="button" class="btn-warm justify-center" :disabled="generando" @click="descargar">
-          <AppIcon v-if="generando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="download" :size="18" />
-          <span class="uppercase tracking-wide">{{ esActa ? 'Descargar acta' : 'Descargar reporte' }}</span>
+        <button type="button" class="btn-primary text-sm px-4 py-2.5 justify-center" :disabled="generando" @click="descargar">
+          <AppIcon v-if="generando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="download" :size="16" />
+          {{ esActa ? 'Descargar acta' : 'Descargar reporte' }}
         </button>
-        <button type="button" class="btn-ghost justify-center" :disabled="generando" @click="visualizar">
-          <AppIcon name="eye" :size="18" />
-          <span class="uppercase tracking-wide">Visualizar</span>
+        <button type="button" class="btn-ghost text-sm px-4 py-2.5 justify-center" :disabled="generando" @click="visualizar">
+          <AppIcon name="eye" :size="16" />
+          Visualizar
         </button>
       </div>
     </div>
@@ -116,8 +116,8 @@
               <p class="dato-ayuda">Genere el acta y use la opción de visualización.</p>
             </div>
             <div class="flex gap-2">
-              <button type="button" class="btn-ghost" :disabled="generando" @click="visualizar">
-                <AppIcon name="eye" :size="15" />
+              <button type="button" class="btn-ghost text-sm px-4 py-2.5" :disabled="generando" @click="visualizar">
+                <AppIcon name="eye" :size="16" />
                 <span>Visualizar</span>
               </button>
             </div>
@@ -157,10 +157,10 @@
         </ul>
 
         <div class="flex justify-end">
-          <button type="submit" class="btn-warm px-6" :disabled="cargando || generando">
-            <AppIcon v-if="generando || cargando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="file-text" :size="18" />
-            <span class="uppercase tracking-wide">Guardar</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando || generando">
+            <AppIcon v-if="generando || cargando" name="loader" :size="16" class="animate-spin" />
+            <AppIcon v-else name="file-text" :size="16" />
+            Guardar
           </button>
         </div>
       </form>
@@ -168,10 +168,10 @@
   </ModuloTarjeta>
 
   <div v-else class="card inline-flex p-3" aria-label="Reporte">
-    <button type="button" class="btn-warm px-6" :disabled="generando" @click="generar">
-      <AppIcon v-if="generando" name="loader" :size="18" class="animate-spin" />
-      <AppIcon v-else name="file-text" :size="18" />
-      <span class="uppercase tracking-wide">Generar reporte</span>
+    <button type="button" class="btn-primary text-sm px-4 py-2.5" :disabled="generando" @click="generar">
+      <AppIcon v-if="generando" name="loader" :size="16" class="animate-spin" />
+      <AppIcon v-else name="file-text" :size="16" />
+      Generar reporte
     </button>
   </div>
 

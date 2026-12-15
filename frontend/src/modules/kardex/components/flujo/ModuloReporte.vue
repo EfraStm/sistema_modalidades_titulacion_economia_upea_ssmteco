@@ -1,9 +1,9 @@
 <template>
   <div v-if="soloBoton" class="flex justify-end">
-    <button class="btn-warm px-6" :disabled="cargando || generando" @click="exportarReporte">
-      <AppIcon v-if="cargando || generando" name="loader" :size="18" class="animate-spin" />
-      <AppIcon v-else name="download" :size="18" />
-      <span class="uppercase tracking-wide">Generar reporte</span>
+    <button class="btn-primary text-sm px-4 py-2.5" :disabled="cargando || generando" @click="exportarReporte">
+      <AppIcon v-if="cargando || generando" name="loader" :size="16" class="animate-spin" />
+      <AppIcon v-else name="download" :size="16" />
+      Generar reporte
     </button>
   </div>
 
@@ -25,12 +25,12 @@
       <p v-if="datos.formato" class="text-xs text-emerald-400 mt-0.5">Formato: {{ datos.formato.toUpperCase() }}</p>
 
       <div class="mt-3 flex flex-wrap gap-2">
-        <button class="btn-ghost !py-2 px-4" :disabled="cargando || generando" @click="visualizar">
-          <AppIcon name="eye" :size="15" />
+        <button class="btn-ghost px-3 py-1.5 text-xs" :disabled="cargando || generando" @click="visualizar">
+          <AppIcon name="eye" :size="14" />
           Ver reporte
         </button>
-        <button class="btn-warm px-4 !py-2" :disabled="cargando || generando" @click="descargarActual">
-          <AppIcon name="download" :size="15" />
+        <button class="btn-primary px-3 py-1.5 text-xs" :disabled="cargando || generando" @click="descargarActual">
+          <AppIcon name="download" :size="14" />
           Descargar Reporte
         </button>
       </div>
@@ -72,14 +72,14 @@
           Este paso se genera automáticamente. El PDF se puede descargar cuando se necesite.
         </p>
         <div class="flex flex-wrap items-center gap-2">
-          <button class="btn-ghost !py-2.5 px-5" :disabled="cargando || generando" @click="visualizar">
+          <button class="btn-ghost text-sm px-4 py-2.5" :disabled="cargando || generando" @click="visualizar">
             <AppIcon name="eye" :size="16" />
             Vista previa
           </button>
-          <button class="btn-warm px-6" :disabled="cargando || generando" @click="exportarReporte">
-            <AppIcon v-if="cargando || generando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="download" :size="18" />
-            <span class="uppercase tracking-wide">Generar reporte</span>
+          <button class="btn-primary text-sm px-4 py-2.5" :disabled="cargando || generando" @click="exportarReporte">
+            <AppIcon v-if="cargando || generando" name="loader" :size="16" class="animate-spin" />
+            <AppIcon v-else name="download" :size="16" />
+            Generar reporte
           </button>
         </div>
       </div>

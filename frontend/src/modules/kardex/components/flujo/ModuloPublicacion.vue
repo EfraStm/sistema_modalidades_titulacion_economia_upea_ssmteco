@@ -50,9 +50,9 @@
             :href="assetUrl(archivo.ruta)"
             target="_blank"
             rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
           >
-            <AppIcon name="link" :size="13" />
+            <AppIcon name="link" :size="14" />
             Ver PDF
           </a>
         </div>
@@ -66,10 +66,10 @@
       </ul>
 
       <div class="flex justify-end">
-        <button type="button" class="btn-warm px-6" :disabled="cargando || !archivo?.nombre" @click="guardar">
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="check" :size="18" />
-          <span class="uppercase tracking-wide">Validar y cerrar publicación</span>
+        <button type="button" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando || !archivo?.nombre" @click="guardar">
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="check" :size="16" />
+          Validar y cerrar publicación
         </button>
       </div>
     </div>

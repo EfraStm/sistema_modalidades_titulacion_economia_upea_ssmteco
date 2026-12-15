@@ -71,7 +71,7 @@ const ETIQUETAS_PASO = {
   aprobacion_tema: 'Tema y tutor',
   investigacion: 'Investigación',
   tribunal_revisor: 'Revisión del tribunal',
-  defensa: 'Defensa y titulación',
+  defensa: 'Defensa y Conclusión',
 
   verificacion_intentos: 'Inscripción y verificación',
   habilitacion_examen: 'Habilitación',

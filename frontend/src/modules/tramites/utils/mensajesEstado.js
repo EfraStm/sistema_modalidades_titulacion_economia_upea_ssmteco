@@ -43,7 +43,9 @@ function mensajeNotasPendientes(tramite) {
   const tribunal = tramite?.hitos?.modulos?.tribunal_revisor?.tribunal || [];
   const conNota = ROLES_TRIBUNAL.filter((rol) => {
     const miembro = tribunal.find((m) => m.rol === rol);
-    return Boolean(miembro?.nota_suficiencia?.nombre || miembro?.nota_suficiencia_entregada);
+    const entregada = miembro?.nota_suficiencia_entregada;
+    return Boolean(miembro?.nota_suficiencia?.nombre)
+      || entregada === true || entregada === 1 || entregada === '1';
   }).length;
 
   if (conNota >= ROLES_TRIBUNAL.length) return null;
@@ -260,7 +262,7 @@ function mensajesTesis() {
           ? `Aprobaste la defensa con nota final ${nota}. Tu trámite de titulación concluyó.`
           : '¡Felicidades! Tu trámite de titulación concluyó.',
         SIN_ACCION,
-        'Ninguno. Tu trámite está concluido.',
+        'Procede con los trámites administrativos para tu titulación',
       );
     },
   };

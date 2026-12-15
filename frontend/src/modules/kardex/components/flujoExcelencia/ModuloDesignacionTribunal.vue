@@ -40,9 +40,9 @@
             :href="assetUrl(registro.resolucion_tribunal.ruta)"
             target="_blank"
             rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
+            class="btn-ghost px-3 py-1.5 text-xs shrink-0"
           >
-            <AppIcon name="link" :size="13" />
+            <AppIcon name="link" :size="14" />
             Ver PDF
           </a>
         </div>
@@ -106,8 +106,8 @@
             class="hidden"
             @change="handleArchivo"
           />
-          <span class="btn-ghost !py-2 pointer-events-none">
-            <AppIcon name="plus" :size="15" />
+          <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+            <AppIcon name="plus" :size="14" />
             Subir
           </span>
         </label>
@@ -146,10 +146,10 @@
       </label>
 
       <div class="flex justify-end">
-        <button type="submit" class="btn-warm px-6" :disabled="cargando">
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="users" :size="18" />
-          <span class="uppercase tracking-wide">Guardar designación</span>
+        <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando">
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="users" :size="16" />
+          Guardar designación
         </button>
       </div>
     </form>

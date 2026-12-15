@@ -179,9 +179,9 @@ export function modulosDe(config) {
       badge: 'Perfil Aprobado',
     },
     // Tema y tutor se registra en dos pasos: la designación del tutor deja el
-    // módulo en `tutor_asignado` y la nota de suficiencia lo cierra en
-    // `tema_aprobado`.
-    { id: 'aprobacion_tema', label: 'Tema y Tutor', estado: 'tutor_asignado', pct: 40, icon: 'book', badge: 'Tema y Tutor Aprobados' },
+    // trámite en `tutor_asignado`, pero el módulo recién se completa cuando se
+    // registra la nota de suficiencia y pasa a `tema_aprobado`.
+    { id: 'aprobacion_tema', label: 'Tema y Tutor', estado: 'tema_aprobado', pct: 40, icon: 'book', badge: 'Tema y Tutor Aprobados' },
     // Etapa de investigación: no tiene formulario propio. Se cierra con la
     // nota de suficiencia del tutor (estado `tema_aprobado`) y deja paso a la
     // revisión del tribunal.
@@ -331,11 +331,14 @@ export function modulosTitulacion(tramite) {
     const enProgreso = pct > previo && pct < m.pct;
     return {
       ...m,
-      // La investigación se cierra con la nota de suficiencia del tutor,
-      // aunque el porcentaje del flujo llegue a su meta después.
+      // La investigación se cierra con la nota de suficiencia del tutor y el
+      // tribunal revisor con las notas de suficiencia de sus tres miembros,
+      // aunque el porcentaje del flujo llegue a su meta antes.
       completado: m.id === 'investigacion'
         ? investigacionConcluida(tramite)
-        : (pct >= m.pct || Boolean(hitos[m.estado])),
+        : (m.id === 'tribunal_revisor'
+          ? tribunalRevisorConcluido(tramite)
+          : (pct >= m.pct || Boolean(hitos[m.estado]))),
       actual: enProgreso,
       enProgreso,
       bloqueado: false,
@@ -394,13 +397,53 @@ export function moduloEnProgreso(tramite) {
   return modulo;
 }
 
+/** Interpreta banderas guardadas como booleano real, 1 o "1" (no "0"). */
+function confirmado(valor) {
+  return valor === true || valor === 1 || valor === '1';
+}
+
 /** true si los tres miembros del tribunal ya tienen su nota de suficiencia. */
 function notasTribunalCompletas(tramite) {
   const tribunal = tramite?.hitos?.modulos?.tribunal_revisor?.tribunal || [];
   return ROLES_TRIBUNAL.every((rol) => {
     const miembro = tribunal.find((m) => m?.rol === rol);
-    return Boolean(miembro?.nota_suficiencia?.nombre || miembro?.nota_suficiencia_entregada);
+    return Boolean(miembro?.nota_suficiencia?.nombre) || confirmado(miembro?.nota_suficiencia_entregada);
   });
+}
+
+// Estados en los que el tribunal revisor todavía no puede darse por concluido:
+// desde la solicitud hasta la designación del tribunal con notas pendientes.
+const ESTADOS_TRIBUNAL_ABIERTO = [
+  'solicitud_presentada',
+  'pendiente_concejo_universitario',
+  'perfil_rechazado',
+  'rechazado',
+  'perfil_aprobado',
+  'tutor_asignado',
+  'investigacion_en_desarrollo',
+  'tema_aprobado',
+  'documento_final_presentado',
+  'comision_revisora',
+  'insuficiente',
+  'tribunal_asignado',
+];
+
+/**
+ * true si el módulo de tribunal revisor ya concluyó.
+ *
+ * La designación del tribunal (paso 2) avanza el trámite a `tribunal_asignado`,
+ * pero el módulo recién se completa cuando se registran las notas de
+ * suficiencia de sus tres miembros (paso 3). En estados posteriores a la
+ * revisión del tribunal se considera superado aunque no tenga notas.
+ *
+ * @param {Object|null} tramite Trámite del flujo de titulación.
+ * @returns {boolean}
+ */
+function tribunalRevisorConcluido(tramite) {
+  if (notasTribunalCompletas(tramite)) return true;
+  const estado = tramite?.estado_actual;
+  if (!estado || ESTADOS_TRIBUNAL_ABIERTO.includes(estado)) return false;
+  return true;
 }
 
 /**
@@ -435,8 +478,7 @@ export function proximoModuloPendiente(tramite) {
   if (tramite?.estado_actual === 'pendiente_concejo_universitario') {
     return modulosDe(config).findIndex((m) => m.id === 'aprobacion_tema');
   }
-  const pct = pctTitulacion(tramite);
-  return modulosDe(config).findIndex((m) => m.id !== 'investigacion' && pct < m.pct);
+  return modulosTitulacion(tramite).findIndex((m) => m.id !== 'investigacion' && !m.completado);
 }
 
 /** Indica si el trámite llegó al final del flujo (titulado u otro terminal). */
@@ -550,7 +592,7 @@ function camposDeModulo(config, moduloId, datos, tramite) {
         {
           etiqueta: 'Resolución de designación del tribunal revisor',
           valor: datos.resolucion_tribunal?.nombre
-            || (datos.resolucion_tribunal_entregada ? 'Confirmada' : null),
+            || (confirmado(datos.resolucion_tribunal_entregada) ? 'Confirmada' : null),
           ruta: datos.resolucion_tribunal?.ruta || null,
         },
         { etiqueta: 'N.º de Resolución del HCC', valor: datos.numero_resolucion },
@@ -558,7 +600,7 @@ function camposDeModulo(config, moduloId, datos, tramite) {
         ...ROLES_TRIBUNAL.map((rol) => {
           const miembro = (datos.tribunal || []).find((t) => t.rol === rol);
           const nota = miembro?.nota_suficiencia?.nombre
-            || (miembro?.nota_suficiencia_entregada ? 'Entregada' : null);
+            || (confirmado(miembro?.nota_suficiencia_entregada) ? 'Entregada' : null);
           return {
             etiqueta: ETIQUETAS_ROL_TRIBUNAL[rol] || rol,
             valor: [miembro?.nombre, nota].filter(Boolean).join(' · ') || null,
@@ -662,7 +704,9 @@ export function actualizacionesKardex(tramite) {
     ...a,
     completado: a.id === 'investigacion'
       ? investigacionCerrada
-      : (a.campos.length > 0 || a.fecha !== null),
+      : (a.id === 'tribunal_revisor'
+        ? tribunalRevisorConcluido(tramite)
+        : (a.campos.length > 0 || a.fecha !== null)),
   }));
 }
 
@@ -716,7 +760,7 @@ export function validarModulo(moduloId, datos = {}, modalidad = null) {
       }
       break;
     case 'tribunal_revisor':
-      if (!datos.resolucion_tribunal_entregada) {
+      if (!confirmado(datos.resolucion_tribunal_entregada)) {
         errores.push('Confirme que se cuenta con la Resolución de designación del tribunal revisor.');
       }
       if (!val(datos.numero_resolucion)) errores.push('Ingrese el número de Resolución del HCC.');
@@ -730,7 +774,7 @@ export function validarModulo(moduloId, datos = {}, modalidad = null) {
           if (!miembro || !val(miembro.nombre)) {
             errores.push(`Complete el nombre del ${etiquetaRol}.`);
           }
-          if (Number(datos.paso) !== 2 && !miembro?.nota_suficiencia_entregada) {
+          if (Number(datos.paso) !== 2 && !confirmado(miembro?.nota_suficiencia_entregada)) {
             errores.push(`Confirme que el ${etiquetaRol} entregó su Nota de Suficiencia.`);
           }
         });

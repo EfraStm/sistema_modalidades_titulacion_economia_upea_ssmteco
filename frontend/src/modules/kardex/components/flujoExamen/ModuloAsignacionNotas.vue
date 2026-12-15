@@ -222,12 +222,12 @@
       <div class="flex justify-end">
         <button
           type="submit"
-          class="btn-warm px-6"
+          class="btn-primary text-sm px-4 py-2.5"
           :disabled="cargando || (hayReprobada && !confirmoReprobado)"
         >
-          <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="award" :size="18" />
-          <span class="uppercase tracking-wide">Asignar notas</span>
+          <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="award" :size="16" />
+          Asignar notas
         </button>
       </div>
     </form>

@@ -20,8 +20,8 @@
         <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Documento actual</p>
         <p class="text-sm font-semibold text-slate-200 truncate">{{ archivoActual.nombre }}</p>
       </div>
-      <a v-if="archivoActual.ruta" :href="assetUrl(archivoActual.ruta)" target="_blank" rel="noopener" class="btn-ghost !py-1.5 text-xs shrink-0">
-        <AppIcon name="link" :size="13" /> Ver PDF
+      <a v-if="archivoActual.ruta" :href="assetUrl(archivoActual.ruta)" target="_blank" rel="noopener" class="btn-ghost px-3 py-1.5 text-xs shrink-0">
+        <AppIcon name="link" :size="14" /> Ver PDF
       </a>
     </div>
 
@@ -32,10 +32,10 @@
     </div>
 
     <div class="flex justify-end">
-      <button type="button" class="btn-warm px-6" :disabled="!archivo || cargando" @click="publicar">
-        <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-        <AppIcon v-else name="upload" :size="18" />
-        <span class="uppercase tracking-wide">Publicar documento</span>
+      <button type="button" class="btn-primary text-sm px-4 py-2.5" :disabled="!archivo || cargando" @click="publicar">
+        <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+        <AppIcon v-else name="upload" :size="16" />
+        Publicar documento
       </button>
     </div>
   </section>

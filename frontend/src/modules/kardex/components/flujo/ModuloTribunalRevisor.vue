@@ -38,7 +38,7 @@
           </div>
           <div class="flex flex-col items-end gap-1.5 shrink-0">
             <span
-              v-if="datos.nota_suficiencia_tutor_entregada"
+              v-if="confirmado(datos.nota_suficiencia_tutor_entregada)"
               class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300"
             >
               <AppIcon name="check-circle" :size="13" />
@@ -49,9 +49,9 @@
               :href="assetUrl(datos.nota_suficiencia_tutor.ruta)"
               target="_blank"
               rel="noopener"
-              class="btn-ghost !py-1.5 text-xs"
+              class="btn-ghost px-3 py-1.5 text-xs"
             >
-              <AppIcon name="link" :size="13" />
+              <AppIcon name="link" :size="14" />
               Ver PDF
             </a>
           </div>
@@ -73,7 +73,7 @@
           </div>
           <div class="flex flex-col items-end gap-1.5 shrink-0">
             <span
-              v-if="datos.resolucion_tribunal_entregada"
+              v-if="confirmado(datos.resolucion_tribunal_entregada)"
               class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300"
             >
               <AppIcon name="check-circle" :size="13" />
@@ -84,9 +84,9 @@
               :href="assetUrl(datos.resolucion_tribunal.ruta)"
               target="_blank"
               rel="noopener"
-              class="btn-ghost !py-1.5 text-xs"
+              class="btn-ghost px-3 py-1.5 text-xs"
             >
-              <AppIcon name="link" :size="13" />
+              <AppIcon name="link" :size="14" />
               Ver PDF
             </a>
           </div>
@@ -105,7 +105,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span
-              v-if="miembro.nota_suficiencia_entregada"
+              v-if="confirmado(miembro.nota_suficiencia_entregada)"
               class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300"
             >
               <AppIcon name="check-circle" :size="13" />
@@ -117,9 +117,9 @@
               :href="assetUrl(miembro.nota_suficiencia.ruta)"
               target="_blank"
               rel="noopener"
-              class="btn-ghost !py-1.5 text-xs"
+              class="btn-ghost px-3 py-1.5 text-xs"
             >
-              <AppIcon name="link" :size="13" />
+              <AppIcon name="link" :size="14" />
               Ver PDF
             </a>
             <span v-else-if="miembro.nota_suficiencia?.nombre" class="text-xs text-slate-300 truncate">
@@ -253,8 +253,8 @@
                 class="hidden"
                 @change="handleArchivoTutor"
               />
-              <span class="btn-ghost !py-2 pointer-events-none">
-                <AppIcon name="plus" :size="15" />
+              <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+                <AppIcon name="plus" :size="14" />
                 Subir
               </span>
             </label>
@@ -273,9 +273,9 @@
         </div>
 
         <div class="flex justify-end">
-          <button type="submit" class="btn-warm px-6">
-            <AppIcon name="check" :size="18" />
-            <span class="uppercase tracking-wide">Continuar a designación del tribunal</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5">
+            <AppIcon name="check" :size="16" />
+            Continuar a designación del tribunal
           </button>
         </div>
       </div>
@@ -345,8 +345,8 @@
                 class="hidden"
                 @change="handleArchivoResolucionTribunal"
               />
-              <span class="btn-ghost !py-2 pointer-events-none">
-                <AppIcon name="plus" :size="15" />
+              <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none">
+                <AppIcon name="plus" :size="14" />
                 Subir
               </span>
             </label>
@@ -405,9 +405,9 @@
         </div>
 
         <div class="flex justify-end">
-          <button type="submit" class="btn-warm px-6">
-            <AppIcon name="check" :size="18" />
-            <span class="uppercase tracking-wide">Guardar y continuar</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5">
+            <AppIcon name="check" :size="16" />
+            Guardar y continuar
           </button>
         </div>
       </div>
@@ -500,8 +500,8 @@
                     class="hidden"
                     @change="(event) => handleArchivoMiembro(miembro.rol, event)"
                   />
-                  <span class="btn-ghost !py-1.5 text-xs pointer-events-none shrink-0">
-                    <AppIcon name="plus" :size="13" />
+                  <span class="btn-ghost px-3 py-1.5 text-xs pointer-events-none shrink-0">
+                    <AppIcon name="plus" :size="14" />
                     Subir
                   </span>
                 </label>
@@ -530,10 +530,10 @@
         </div>
 
         <div class="sm:col-span-2 flex justify-end">
-          <button type="submit" class="btn-warm px-6" :disabled="cargando">
-            <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
-            <AppIcon v-else name="check" :size="18" />
-            <span class="uppercase tracking-wide">Guardar y actualizar flujo</span>
+          <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando">
+            <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+            <AppIcon v-else name="check" :size="16" />
+            Guardar y actualizar flujo
           </button>
         </div>
       </div>
@@ -595,7 +595,11 @@ function normalizarNumeroResolucion() {
   form.numero_resolucion = prefijarNumeroResolucion(form.numero_resolucion);
 }
 
-const paso = ref(esTesis.value ? '2' : '1');
+const paso = ref(
+  esTesis.value
+    ? (confirmado(props.datos?.resolucion_tribunal_entregada) ? '3' : '2')
+    : '1',
+);
 const errores = ref([]);
 const tutorEntregada = ref(esTesis.value ? true : confirmado(props.datos?.nota_suficiencia_tutor_entregada));
 const resolucionTribunalEntregada = ref(confirmado(props.datos?.resolucion_tribunal_entregada));

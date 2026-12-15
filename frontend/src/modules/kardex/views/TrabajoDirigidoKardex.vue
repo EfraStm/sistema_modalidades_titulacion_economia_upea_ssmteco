@@ -30,12 +30,12 @@
         </div>
         <button
           type="submit"
-          class="btn-primary shrink-0 justify-center"
+          class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center"
           :disabled="!identificador.trim() || kardexStore.cargando"
         >
-          <AppIcon v-if="kardexStore.cargando" name="loader" :size="18" class="animate-spin" />
-          <AppIcon v-else name="search" :size="18" />
-          <span class="uppercase tracking-wide">Buscar</span>
+          <AppIcon v-if="kardexStore.cargando" name="loader" :size="16" class="animate-spin" />
+          <AppIcon v-else name="search" :size="16" />
+          Buscar
         </button>
       </div>
     </form>
@@ -77,7 +77,7 @@
               </span>
             </div>
           </div>
-          <button class="btn-ghost shrink-0" @click="reiniciar">
+          <button class="btn-ghost text-sm px-4 py-2.5 shrink-0" @click="reiniciar">
             <AppIcon name="x" :size="16" />
             Limpiar
           </button>
@@ -88,9 +88,9 @@
           <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Título del trabajo dirigido presentado</p>
           <div class="mt-2 flex flex-col sm:flex-row sm:items-center gap-3">
             <p class="text-sm text-white font-semibold min-w-0 flex-1">{{ tituloRegistrado }}</p>
-            <button class="btn-warm shrink-0 justify-center" @click="verificarTituloRegistrado">
+            <button class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center" @click="verificarTituloRegistrado">
               <AppIcon name="shield" :size="16" />
-              <span class="uppercase tracking-wide">Verificar unicidad</span>
+              Verificar unicidad
             </button>
           </div>
         </div>
@@ -103,7 +103,7 @@
         title="El postulante aún no tiene un trámite asignado"
         message="Regístrelo en el módulo de Registro de Postulante para asignarle una modalidad de titulación."
       >
-        <router-link :to="{ name: 'KardexRegistroPostulante' }" class="btn-warm">
+        <router-link :to="{ name: 'KardexRegistroPostulante' }" class="btn-primary text-sm px-4 py-2.5">
           <AppIcon name="user-plus" :size="16" />
           Ir a Registro de Postulante
         </router-link>
@@ -220,13 +220,13 @@
               </option>
             </select>
             <button
-              class="btn-warm shrink-0 justify-center"
+              class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center"
               :disabled="asignandoTutor || !tutorSeleccionado"
               @click="asignarTutor(tutorSeleccionado)"
             >
-              <AppIcon v-if="asignandoTutor" name="loader" :size="18" class="animate-spin" />
-              <AppIcon v-else name="user-check" :size="18" />
-              <span class="uppercase tracking-wide">{{ kardexStore.tramite.tutor ? 'Cambiar tutor' : 'Asignar tutor' }}</span>
+              <AppIcon v-if="asignandoTutor" name="loader" :size="16" class="animate-spin" />
+              <AppIcon v-else name="user-check" :size="16" />
+              {{ kardexStore.tramite.tutor ? 'Cambiar tutor' : 'Asignar tutor' }}
             </button>
           </div>
           <p class="text-xs text-slate-400 mt-2">
@@ -275,10 +275,10 @@
               </div>
             </div>
             <div class="flex justify-end mt-4">
-              <button class="btn-warm px-6" :disabled="!nuevoEstado || kardexStore.cargando" @click="actualizar">
-                <AppIcon v-if="kardexStore.cargando" name="loader" :size="18" class="animate-spin" />
-                <AppIcon v-else name="check" :size="18" />
-                <span class="uppercase tracking-wide">Actualizar estado</span>
+              <button class="btn-primary text-sm px-4 py-2.5" :disabled="!nuevoEstado || kardexStore.cargando" @click="actualizar">
+                <AppIcon v-if="kardexStore.cargando" name="loader" :size="16" class="animate-spin" />
+                <AppIcon v-else name="check" :size="16" />
+                Actualizar estado
               </button>
             </div>
           </template>
