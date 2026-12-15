@@ -691,7 +691,11 @@ export function actualizacionesKardex(tramite) {
       id: m.id,
       label: m.label,
       estado: estadoModulo,
-      badge: esPerfil ? BADGE_PERFIL_POR_ESTADO[estadoModulo] : m.badge,
+      badge: esPerfil
+        ? BADGE_PERFIL_POR_ESTADO[estadoModulo]
+        : (m.id === 'defensa' && tramite?.estado_actual === 'titulado'
+          ? 'Seguimiento concluido'
+          : m.badge),
       icon: m.icon,
       fecha: fecha ? String(fecha).slice(0, 10) : null,
       campos: camposDeModulo(config, m.id, datos, tramite),

@@ -176,8 +176,8 @@ function mensajesTitulacion(config) {
       'Titulación',
     ),
     titulado: mensaje(
-      'Titulación concluida',
-      '¡Felicidades! Tu trámite de titulación concluyó.',
+      'SEGUIMIENTO CONCLUIDO',
+      '¡Felicidades! Tu seguimiento concluyó.',
       SIN_ACCION,
       'Ninguno. Tu trámite está concluido.',
     ),
@@ -257,10 +257,10 @@ function mensajesTesis() {
     titulado: (tramite) => {
       const nota = tramite?.hitos?.modulos?.defensa?.nota_final;
       return mensaje(
-        'Titulación concluida',
+        'SEGUIMIENTO CONCLUIDO',
         nota !== undefined && nota !== null && nota !== ''
-          ? `Aprobaste la defensa con nota final ${nota}. Tu trámite de titulación concluyó.`
-          : '¡Felicidades! Tu trámite de titulación concluyó.',
+          ? `Aprobaste la defensa con nota final ${nota}. Tu seguimiento concluyó.`
+          : '¡Felicidades! Tu seguimiento concluyó.',
         SIN_ACCION,
         'Procede con los trámites administrativos para tu titulación',
       );
@@ -301,8 +301,8 @@ const MENSAJES_EXCELENCIA = {
     'Reporte final de titulación',
   ),
   titulado: mensaje(
-    'Titulación concluida',
-    '¡Felicidades! Concluiste tu titulación por Excelencia Académica.',
+    'SEGUIMIENTO CONCLUIDO',
+    '¡Felicidades! Tu seguimiento de Excelencia Académica concluyó.',
     SIN_ACCION,
     'Ninguno. Tu trámite está concluido.',
   ),

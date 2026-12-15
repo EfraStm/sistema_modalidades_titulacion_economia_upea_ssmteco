@@ -170,8 +170,8 @@ const AVISOS_RESPALDO = {
     icon: 'x-circle',
   },
   titulado: {
-    titulo: 'Titulación concluida',
-    detalle: '¡Felicidades! Tu proceso de titulación concluyó.',
+    titulo: 'SEGUIMIENTO CONCLUIDO',
+    detalle: '¡Felicidades! Tu seguimiento concluyó.',
     siguiente: '',
     tipo: 'success',
     icon: 'award',
@@ -371,7 +371,7 @@ function estadoGlobalDe(tramite) {
     return { clave: 'observado', label: 'Observado', icon: 'alert-triangle' };
   }
   if (esFinalizado(tramite)) {
-    return { clave: 'finalizado', label: 'Finalizado', icon: 'award' };
+    return { clave: 'finalizado', label: 'SEGUIMIENTO CONCLUIDO', icon: 'award' };
   }
   return { clave: 'proceso', label: 'En proceso', icon: 'clock' };
 }

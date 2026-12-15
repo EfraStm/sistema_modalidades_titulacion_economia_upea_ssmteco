@@ -406,6 +406,7 @@ function badgeDeModulo(m) {
   if (m.id === 'asignacion_notas' && m.registro?.resultado === 'reprobado') {
     return 'Examen Reprobado';
   }
+  if (m.id === 'reporte') return 'Seguimiento concluido';
   return m.badge;
 }
 
@@ -482,7 +483,7 @@ function camposDeModuloExamen(m, tramite) {
 
     case 'reporte':
       return filas([
-        { etiqueta: 'Estado del trámite', valor: tramite?.estado_actual === 'titulado' ? 'Titulado' : null },
+        { etiqueta: 'Estado del trámite', valor: tramite?.estado_actual === 'titulado' ? 'Seguimiento concluido' : null },
         { etiqueta: 'Fecha de titulación', valor: fechaLegible(tramite?.hitos?.titulado) },
       ]);
 

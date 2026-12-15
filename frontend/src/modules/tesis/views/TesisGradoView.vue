@@ -584,8 +584,10 @@ const tesisAprobada = computed(() =>
 const titulado = computed(() => tramite.value?.estado_actual === 'titulado');
 const detalleCierre = computed(() => {
   const fecha = ultimaTesisTerminada.value?.hitos?.fecha_defensa;
-  const etiqueta = titulado.value ? 'Titulación' : 'Sustentación';
-  return `${etiqueta} ${fecha ? `aprobada el ${formatoFechaLarga(fecha)}.` : 'aprobada.'}`;
+  if (titulado.value) {
+    return `Seguimiento concluido ${fecha ? `el ${formatoFechaLarga(fecha)}.` : '.'}`;
+  }
+  return `Sustentación aprobada ${fecha ? `el ${formatoFechaLarga(fecha)}.` : '.'}`;
 });
 const tramiteConcluido = computed(() => ['titulado', 'reprobado'].includes(tramite.value?.estado_actual || ''));
 const tesisReprobada = computed(() =>

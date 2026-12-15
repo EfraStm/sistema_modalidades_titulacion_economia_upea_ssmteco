@@ -244,7 +244,7 @@ class TramiteService extends BasePaginadoService
      * Solicitudes en proceso (estados no terminales) para los roles de gestión.
      *
      * Paginado por defecto y con proyección estricta de columnas; soporta
-     * búsqueda (q) sobre estudiante, código, modalidad y estado.
+     * búsqueda (q) sobre estudiante, C.I., R.U., modalidad y estado.
      *
      * @return array{data: array, meta: array<string, int|bool>}
      */
@@ -298,6 +298,7 @@ class TramiteService extends BasePaginadoService
                     ->orWhereHas('estudiante', fn (Builder $e) => $e
                         ->whereRaw('LOWER(estudiantes.nombres) LIKE ?', [$like])
                         ->orWhereRaw('LOWER(estudiantes.apellidos) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(estudiantes.ci) LIKE ?', [$like])
                         ->orWhereRaw('LOWER(estudiantes.registro_universitario) LIKE ?', [$like]));
             });
         }

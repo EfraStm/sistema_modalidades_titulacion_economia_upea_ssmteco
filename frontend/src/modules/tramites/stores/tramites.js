@@ -28,6 +28,7 @@ export const useTramitesStore = defineStore('tramites', {
         docentes: [],                                                           // Usuarios con rol docente (para asignar tutor).
         cargandoTramite: false,                                                 // true mientras se carga el trámite activo.
         _ts: {},                                                                // Marcas de tiempo de la última carga por clave.
+        _seq: {},                                                               // Secuencia para descartar respuestas viejas de búsqueda.
     }),
     actions: {
         /**
@@ -94,9 +95,10 @@ export const useTramitesStore = defineStore('tramites', {
          * @param {boolean} [force=false] Si es true ignora la caché.
          * @returns {Promise<void>}
          */
-        async cargarPendientes(force = false) {
-            if (!force && this._fresco('pendientes', 30000)) return this.tramitesPendientes;
-            await this.irPagina('pendientes', 1);
+        async cargarPendientes(force = false, q = '') {
+            const consulta = String(q ?? '').trim();
+            if (!consulta && !force && this._fresco('pendientes', 30000)) return this.tramitesPendientes;
+            await this.irPagina('pendientes', 1, consulta);
             return this.tramitesPendientes;
         },
         /**
@@ -105,9 +107,10 @@ export const useTramitesStore = defineStore('tramites', {
          * @param {boolean} [force=false] Si es true ignora la caché.
          * @returns {Promise<void>}
          */
-        async cargarConcluidos(force = false) {
-            if (!force && this._fresco('concluidos', 30000)) return this.tramitesConcluidos;
-            await this.irPagina('concluidos', 1);
+        async cargarConcluidos(force = false, q = '') {
+            const consulta = String(q ?? '').trim();
+            if (!consulta && !force && this._fresco('concluidos', 30000)) return this.tramitesConcluidos;
+            await this.irPagina('concluidos', 1, consulta);
             return this.tramitesConcluidos;
         },
         /**
@@ -117,12 +120,22 @@ export const useTramitesStore = defineStore('tramites', {
          * @param {number} pagina Número de página a cargar.
          * @returns {Promise<void>}
          */
-        async irPagina(pestana, pagina) {
+        async irPagina(pestana, pagina, q = '') {
             const esConcluidos = pestana === 'concluidos';
+            const consulta = String(q ?? '').trim();
             const params = { page: pagina, per_page: 20 };
+            if (consulta) params.q = consulta;
+
+            // Si llegan respuestas fuera de orden, solo se aplica la última consulta.
+            const token = (this._seq[pestana] || 0) + 1;
+            this._seq[pestana] = token;
+
             const { data } = esConcluidos
                 ? await tramitesService.concluidos(params)
                 : await tramitesService.pendientes(params);
+
+            if (this._seq[pestana] !== token) return;
+
             if (esConcluidos) {
                 this.tramitesConcluidos = data.data;
                 this.metaConcluidos = data.meta;

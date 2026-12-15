@@ -343,7 +343,7 @@ function camposDeModuloExcelencia(tramite, moduloId, datos) {
 
     case MODULO_REPORTE:
       return filas([
-        { etiqueta: 'Estado del trámite', valor: tramite?.estado_actual === 'titulado' ? 'Titulado' : null },
+        { etiqueta: 'Estado del trámite', valor: tramite?.estado_actual === 'titulado' ? 'Seguimiento concluido' : null },
         { etiqueta: 'Fecha de titulación', valor: fechaLegible(tramite?.hitos?.titulado) },
       ]);
 
@@ -364,7 +364,7 @@ export function actualizacionesExcelencia(tramite) {
   return modulosExcelencia(tramite).map((m) => ({
     id: m.id,
     label: m.label,
-    badge: m.badge,
+    badge: m.id === MODULO_REPORTE && m.completado ? 'Seguimiento concluido' : m.badge,
     icon: m.icon,
     fecha: m.completado
       ? fechaDeModulo(tramite, m.id, datosDeModulo(tramite, m.id))

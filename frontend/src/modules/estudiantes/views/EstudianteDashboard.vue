@@ -28,7 +28,7 @@
         <StatCard
           variant="light"
           label="Estado del Trámite"
-          :value="tramitesStore.tramiteActivo ? formatoEstado(tramitesStore.tramiteActivo.estado_actual) : '—'"
+          :value="estadoTramiteTexto"
           :icon="tramitesStore.tramiteActivo ? 'trending-up' : 'inbox'"
           :tone="tramitesStore.tramiteActivo ? 'amber' : 'rose'"
           :sublabel="tramitesStore.tramiteActivo ? tramitesStore.tramiteActivo.modalidad.nombre : 'Sin trámite activo'"
@@ -132,7 +132,7 @@
             <AppIcon name="check-circle" :size="20" class="mt-0.5 shrink-0" />
             <p class="text-sm font-medium">
               Tu último trámite finalizó con estado
-              <strong>{{ formatoEstado(tramitesStore.tramiteActivo.estado_actual) }}</strong>.
+              <strong>{{ estadoTramiteTexto }}</strong>.
               Puedes iniciar una nueva {{ articuloModalidad }} cuando lo necesites.
             </p>
           </div>
@@ -265,6 +265,14 @@ const displayNombres = computed(() =>
 
 // true si el trámite activo ya alcanzó un estado terminal.
 const tramiteTerminado = computed(() => ESTADOS_TERMINALES.includes(tramitesStore.tramiteActivo?.estado_actual));
+
+// El cierre exitoso se muestra como seguimiento concluido, sin la palabra
+// "titulado" en el portal del estudiante.
+const estadoTramiteTexto = computed(() => {
+  const estado = tramitesStore.tramiteActivo?.estado_actual;
+  if (!estado) return '—';
+  return estado === 'titulado' ? 'SEGUIMIENTO CONCLUIDO' : formatoEstado(estado);
+});
 
 // Aprobar cierra la titulación en cualquier modalidad: no se permiten más
 // solicitudes ni se muestran las demás modalidades.

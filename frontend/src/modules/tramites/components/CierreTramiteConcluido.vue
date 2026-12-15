@@ -27,18 +27,18 @@ const props = defineProps({
 });
 
 const tituloVisible = computed(() => (
-  props.concluido ? 'TRÁMITE CONCLUIDO' : '¡FELICIDADES! APROBADO'
+  props.concluido ? 'SEGUIMIENTO CONCLUIDO' : '¡FELICIDADES! APROBADO'
 ));
 
 const mensajeVisible = computed(() => {
   if (props.mensaje) return props.mensaje;
   return props.concluido
-    ? 'Tu trámite de titulación concluyó con éxito, Ya no puedes realizar más solicitudes de trámite.'
+    ? 'Tu seguimiento concluyó con éxito. Ya no puedes realizar más solicitudes de trámite.'
     : 'Tu modalidad de titulación fue aprobada. Has culminado tu proceso y ya no puedes realizar más solicitudes de trámite.';
 });
 
 const detalleVisible = computed(() => {
   if (props.detalle) return props.detalle;
-  return props.concluido ? 'Titulación aprobada.' : '';
+  return props.concluido ? 'Seguimiento concluido.' : '';
 });
 </script>

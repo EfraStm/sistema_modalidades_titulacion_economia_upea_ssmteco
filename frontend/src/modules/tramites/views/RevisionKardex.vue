@@ -20,11 +20,16 @@
               <p class="text-sm text-slate-400">{{ subtituloVista }}</p>
             </div>
             <div class="ml-auto w-full md:w-auto">
-              <div class="relative md:w-64">
+              <div class="relative md:w-72">
                 <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">
                   <AppIcon name="search" :size="17" />
                 </span>
-                <input v-model="buscar" class="input pl-9 md:w-64" :placeholder="tab === 'pendientes' ? 'Buscar trámite...' : 'Buscar trámite concluido...'" />
+                <input
+                  v-model="buscar"
+                  class="input pl-9 md:w-72"
+                  placeholder="Buscar por C.I., R.U. o nombre..."
+                  aria-label="Buscar por C.I. o R.U."
+                />
               </div>
             </div>
           </div>
@@ -140,7 +145,7 @@
 // Muestra métricas, estadísticas por modalidad y el listado filtrable de
 // solicitudes en proceso, permitiendo aprobar/rechazar la documentación inicial
 // y acceder a la gestión completa de cada trámite.
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/modules/auth';
 import { useTramitesStore } from '../stores/tramites';
@@ -213,16 +218,19 @@ const resumenes = computed(() => new Map(
 ));
 const resumen = (tramite) => resumenes.value.get(tramite.id_tramite);
 
-// Filtra los trámites por estudiante, código, modalidad o estado.
+// Filtra los trámites por estudiante, C.I., R.U., modalidad o estado.
 const filtrados = computed(() => {
   const q = buscar.value.toLowerCase().trim();
   if (!q) return listaActual.value;
   return listaActual.value.filter((t) => {
-    const estudiante = `${t.estudiante.user.nombres} ${t.estudiante.user.apellidos}`.toLowerCase();
+    const estudiante = `${t.estudiante?.user?.nombres || ''} ${t.estudiante?.user?.apellidos || ''}`.toLowerCase();
+    const ci = String(t.estudiante?.ci || '').toLowerCase();
+    const ru = String(t.estudiante?.registro_universitario || '').toLowerCase();
     return estudiante.includes(q)
-      || t.estudiante.registro_universitario.toLowerCase().includes(q)
-      || t.modalidad.nombre.toLowerCase().includes(q)
-      || t.estado_actual.toLowerCase().includes(q);
+      || ci.includes(q)
+      || ru.includes(q)
+      || String(t.modalidad?.nombre || '').toLowerCase().includes(q)
+      || String(t.estado_actual || '').toLowerCase().includes(q);
   });
 });
 
@@ -241,13 +249,13 @@ const estadoVacio = computed(() => {
   };
 });
 
-// Carga la lista de la pestaña indicada y la muestra.
-const cargarTab = async (pestana) => {
+// Carga la lista de la pestaña indicada con el filtro de C.I./R.U./nombre.
+const cargarTab = async (pestana, q = '') => {
   const esConcluidos = pestana === 'concluidos';
   cargando.value = true;
   try {
-    if (esConcluidos) await tramitesStore.cargarConcluidos();
-    else await tramitesStore.cargarPendientes();
+    if (esConcluidos) await tramitesStore.cargarConcluidos(true, q);
+    else await tramitesStore.cargarPendientes(true, q);
   } catch (error) {
     toastStore.error('No se pudieron cargar los trámites: ' + (error.response?.data?.message || 'Error del servidor'));
     if (esConcluidos) tramitesStore.tramitesConcluidos = [];
@@ -257,8 +265,22 @@ const cargarTab = async (pestana) => {
   }
 };
 
+// Aplica el filtro en el servidor con un pequeño retraso para no consultar en
+// cada tecla; el filtrado local sigue respondiendo de inmediato.
+let temporizadorBusqueda = null;
+watch(buscar, (valor) => {
+  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    cargarTab(tab.value, valor);
+  }, 300);
+});
+
 onMounted(async () => {
-  await cargarTab(tab.value);
+  await cargarTab(tab.value, '');
+});
+
+onUnmounted(() => {
+  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
 });
 
 /** Navega a la gestión del trámite indicado. */
