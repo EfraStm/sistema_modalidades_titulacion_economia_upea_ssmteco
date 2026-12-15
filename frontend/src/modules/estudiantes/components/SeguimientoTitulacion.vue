@@ -70,11 +70,6 @@
             :style="{ width: `${resumen.porcentaje}%` }"
           ></div>
         </div>
-
-        <p v-if="resumen.pasoActual.indice" class="mt-1.5 text-xs text-slate-400">
-          Paso {{ resumen.pasoActual.indice }} de {{ resumen.pasoActual.total }}
-          <span v-if="resumen.pasoActual.nombre"> · {{ resumen.pasoActual.nombre }}</span>
-        </p>
       </div>
 
       <!-- Estado actual y siguiente paso (solo lectura). -->
@@ -90,17 +85,17 @@
           <p class="text-sm font-bold" :class="resumenTono.titulo">
             {{ resumen.pasoActual.titulo }}
           </p>
-          <p class="mt-0.5 text-sm leading-relaxed" :class="resumenTono.texto">
+          <p v-if="resumen.pasoActual.detalle" class="mt-0.5 text-sm font-medium leading-relaxed" :class="resumenTono.texto">
             {{ resumen.pasoActual.detalle }}
           </p>
-          <p v-if="resumen.pasoActual.siguiente" class="mt-2 text-xs font-semibold" :class="resumenTono.texto">
+          <p v-if="resumen.pasoActual.siguiente" class="mt-2 text-sm font-bold" :class="resumenTono.texto">
             <span class="uppercase tracking-wider">Siguiente paso:</span>
             {{ resumen.pasoActual.siguiente }}
           </p>
         </div>
       </div>
 
-      <!-- Línea de tiempo con el estado, la fecha y el aviso de cada paso. -->
+      <!-- Línea de tiempo con el estado de cada paso. -->
       <ol class="mt-7" aria-label="Pasos del trámite de titulación">
         <li
           v-for="(paso, indice) in pasos"
@@ -157,7 +152,10 @@
               </span>
             </div>
 
-            <p v-if="paso.fecha" class="mt-1.5 inline-flex items-center gap-1.5 text-xs text-slate-400">
+            <p
+              v-if="paso.fecha"
+              class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500"
+            >
               <AppIcon name="calendar" :size="12" />
               {{ paso.fecha }}
             </p>
@@ -203,7 +201,7 @@ const PRESENTACION_PASO = {
     node: 'bg-emerald-500 text-white border-emerald-500',
     linea: 'bg-emerald-500/40',
     tarjeta: 'border-emerald-500/30 bg-emerald-500/10',
-    aviso: 'text-emerald-200',
+    aviso: 'text-emerald-800',
   },
   actual: {
     icon: 'clock',
@@ -211,7 +209,7 @@ const PRESENTACION_PASO = {
     node: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
     linea: 'bg-white/10',
     tarjeta: 'border-sky-500/30 bg-sky-500/10',
-    aviso: 'text-sky-300',
+    aviso: 'text-sky-800',
   },
   pendiente: {
     icon: '',
@@ -219,7 +217,7 @@ const PRESENTACION_PASO = {
     node: 'bg-white/5 text-slate-400 border-white/20',
     linea: 'bg-white/10',
     tarjeta: 'border-white/10 bg-white/5',
-    aviso: 'text-slate-400',
+    aviso: 'text-slate-600',
   },
   observado: {
     icon: 'alert-triangle',
@@ -227,7 +225,7 @@ const PRESENTACION_PASO = {
     node: 'bg-red-500/15 text-red-300 border-red-500/30',
     linea: 'bg-white/10',
     tarjeta: 'border-red-500/30 bg-red-500/10',
-    aviso: 'text-red-300',
+    aviso: 'text-red-800',
   },
 };
 
@@ -251,27 +249,27 @@ const PRESENTACION_GLOBAL = {
 const PRESENTACION_RESUMEN = {
   error: {
     caja: 'border-red-500/30 bg-red-500/10',
-    titulo: 'text-red-200',
-    texto: 'text-red-200/80',
-    icono: 'bg-red-500/15 text-red-300 ring-red-500/30',
+    titulo: 'text-red-900',
+    texto: 'text-red-800',
+    icono: 'bg-red-500/15 text-red-700 ring-red-500/30',
   },
   warning: {
     caja: 'border-amber-500/30 bg-amber-500/10',
-    titulo: 'text-amber-100',
-    texto: 'text-amber-100/90',
-    icono: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
+    titulo: 'text-amber-900',
+    texto: 'text-amber-900',
+    icono: 'bg-amber-500/15 text-amber-700 ring-amber-500/30',
   },
   info: {
     caja: 'border-white/10 bg-white/5',
-    titulo: 'text-white',
-    texto: 'text-slate-300',
-    icono: 'bg-sky-500/10 text-sky-300 ring-sky-500/30',
+    titulo: 'text-slate-900',
+    texto: 'text-slate-700',
+    icono: 'bg-sky-500/10 text-sky-700 ring-sky-500/30',
   },
   success: {
     caja: 'border-emerald-500/30 bg-emerald-500/10',
-    titulo: 'text-emerald-200',
-    texto: 'text-emerald-200/80',
-    icono: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
+    titulo: 'text-emerald-900',
+    texto: 'text-emerald-800',
+    icono: 'bg-emerald-500/15 text-emerald-700 ring-emerald-500/30',
   },
 };
 

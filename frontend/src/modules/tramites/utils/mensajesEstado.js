@@ -49,8 +49,8 @@ function mensajeNotasPendientes(tramite) {
   if (conNota >= ROLES_TRIBUNAL.length) return null;
 
   return mensaje(
-    'Tribunal revisor designado',
-    `Tu tribunal revisor fue designado. Notas de suficiencia registradas: ${conNota} de ${ROLES_TRIBUNAL.length}.`,
+    'Revisión del tribunal',
+    `Notas de suficiencia registradas: ${conNota} de ${ROLES_TRIBUNAL.length}.`,
     ACCION_KARDEX,
     'Notas de suficiencia de los miembros del tribunal',
   );
@@ -63,74 +63,74 @@ function mensajesTitulacion(config) {
 
   return {
     solicitud_presentada: mensaje(
-      'Verificación de documentos y título',
-      'Tu solicitud está en revisión. Puedes corregir el título y los PDF mientras tanto.',
+      'Verificación de documentos',
+      'Revisamos el título y los PDF de tu solicitud.',
       ACCION_KARDEX,
       'Revisión del perfil',
     ),
     pendiente_concejo_universitario: mensaje(
       'Perfil en revisión',
-      `Tu ${p} está en revisión para la aprobación del tema.`,
+      'Falta la aprobación del tema.',
       ACCION_KARDEX,
       'Aprobación del tema y designación del tutor',
     ),
     perfil_rechazado: mensaje(
       'Perfil observado',
-      `Tu ${p} fue observado. El motivo está en las observaciones del historial.`,
+      `Corrige las observaciones y vuelve a presentar tu ${p}.`,
       ACCION_ESTUDIANTE,
       `Corregir y volver a presentar tu ${p} con un título de ${t} distinto al observado`,
     ),
     perfil_aprobado: mensaje(
       'Perfil aprobado',
-      `Tu ${p} fue aprobado.`,
+      'Se asignará tu tutor.',
       ACCION_KARDEX,
       'Designación del tutor y aprobación del tema',
     ),
     tutor_asignado: mensaje(
-      'Tema aprobado y tutor designado',
-      'El tema fue aprobado y se designó tu tutor.',
+      'Investigación en desarrollo',
+      'El tema y el tutor ya están registrados. Falta la nota de suficiencia del tutor.',
       ACCION_KARDEX,
-      'Nota de suficiencia del tutor',
+      'Nota de suficiencia del tutor y designación del tribunal revisor',
     ),
     tema_aprobado: mensaje(
-      'Tema y tutor completados',
-      'Se registró la nota de suficiencia del tutor.',
+      'Revisión del tribunal',
+      'La nota de suficiencia del tutor ya está registrada.',
       ACCION_KARDEX,
-      `Designación del tribunal revisor de tu ${t}`,
+      `Designación del tribunal revisor y revisión de tu ${t}`,
     ),
     investigacion_en_desarrollo: mensaje(
       'Investigación en desarrollo',
-      'Desarrollas tu investigación con tu tutor dentro del plazo establecido.',
-      ACCION_ESTUDIANTE,
-      `Presentación del documento final de tu ${t}`,
+      'Tu tutor acompaña el desarrollo dentro del plazo establecido.',
+      ACCION_KARDEX,
+      'Nota de suficiencia del tutor y designación del tribunal revisor',
     ),
     documento_final_presentado: mensaje(
       'Documento final presentado',
-      'Tu documento final fue recibido.',
+      'Pasa a la revisión del tribunal.',
       ACCION_KARDEX,
       'Revisión del tribunal',
     ),
     comision_revisora: mensaje(
       'Revisión del tribunal',
-      `Tu ${t} está en evaluación por el tribunal revisor.`,
+      'El tribunal evaluará tu documento final.',
       ACCION_KARDEX,
       'Resultado de la evaluación',
     ),
     tribunal_asignado: (tramite) => mensajeNotasPendientes(tramite) || mensaje(
-      'Tribunal revisor designado',
-      'Tu tribunal revisor fue designado y sus notas de suficiencia están registradas.',
+      'Pendiente la fecha de defensa',
+      'Las notas de suficiencia del tribunal ya están registradas.',
       ACCION_KARDEX,
-      'Fecha de defensa',
+      'Programación de la fecha de defensa',
     ),
     insuficiente: mensaje(
       'Documento observado por el tribunal',
-      'El tribunal calificó tu documento como insuficiente. Revisa las observaciones registradas.',
+      'Revisa las observaciones y vuelve a presentarlo.',
       ACCION_ESTUDIANTE,
       'Reenvío del documento corregido',
     ),
     suficiente: mensaje(
       'Documento aprobado por el tribunal',
-      `El tribunal revisor aprobó tu ${t}.`,
+      'Ya puedes solicitar tu fecha de defensa.',
       ACCION_ESTUDIANTE,
       'Solicitud de fecha de defensa',
     ),
@@ -156,20 +156,20 @@ function mensajesTitulacion(config) {
       const fecha = tramite?.hitos?.fecha_defensa;
       return mensaje(
         'Defensa programada',
-        fecha ? `Tu defensa está programada para el ${fechaCorta(fecha)}.` : 'Tu defensa está programada.',
+        fecha ? `Fecha prevista: ${fechaCorta(fecha)}.` : 'La fecha está confirmada.',
         ACCION_ESTUDIANTE,
         'Defensa',
       );
     },
     defensa_en_curso: mensaje(
       'Defensa en curso',
-      'Tu defensa se está realizando.',
+      'La comisión evalúa tu sustentación.',
       ACCION_KARDEX,
       'Resultado de la defensa',
     ),
     defensa_aprobada: mensaje(
       'Defensa aprobada',
-      'Aprobaste tu defensa.',
+      'Falta registrar tu titulación.',
       ACCION_KARDEX,
       'Titulación',
     ),
@@ -181,7 +181,7 @@ function mensajesTitulacion(config) {
     ),
     aprobado: mensaje(
       'Trámite aprobado',
-      `Tu ${t} fue aprobada.`,
+      'Tu proceso de titulación concluyó.',
       SIN_ACCION,
       'Ninguno. Tu trámite está concluido.',
     ),
@@ -200,7 +200,7 @@ function mensajesTitulacion(config) {
     },
     rechazado: mensaje(
       'Solicitud rechazada',
-      'Tu solicitud fue rechazada.',
+      'Revisa las observaciones registradas.',
       ACCION_ESTUDIANTE,
       'Alternativas para volver a presentar la modalidad',
     ),
@@ -213,31 +213,13 @@ function mensajesTitulacion(config) {
  */
 function mensajesTesis() {
   return {
-    pendiente_concejo_universitario: mensaje(
-      'Perfil en revisión',
-      'Tu perfil de tesis está en revisión para la aprobación del tema.',
-      ACCION_KARDEX,
-      'Aprobación del tema y designación del tutor',
-    ),
-    tutor_asignado: mensaje(
-      'Tema aprobado y tutor designado',
-      'El tema fue aprobado y se designó tu tutor.',
-      ACCION_KARDEX,
-      'Nota de suficiencia del tutor',
-    ),
-    tema_aprobado: mensaje(
-      'Tema y tutor completados',
-      'Se registró la nota de suficiencia del tutor.',
-      ACCION_KARDEX,
-      'Designación del tribunal revisor',
-    ),
     tribunal_asignado: (tramite) => {
       const pendiente = mensajeNotasPendientes(tramite);
       if (pendiente) return pendiente;
 
       const defensa = tramite?.hitos?.modulos?.defensa || {};
       const empastadosEntregados = Boolean(defensa.empastados_cd_entregados);
-      const partes = ['Tu tribunal revisor fue designado.'];
+      const partes = [];
 
       if (defensa.numero_resolucion) {
         partes.push(`Resolución de aprobación de la defensa N.º ${defensa.numero_resolucion} registrada.`);
@@ -247,7 +229,7 @@ function mensajesTesis() {
 
       if (!empastadosEntregados) {
         return mensaje(
-          'Tribunal revisor designado',
+          'Entrega de empastados y CD',
           partes.join(' '),
           ACCION_ESTUDIANTE,
           'Entrega de 8 empastados y el CD de tu tesis',
@@ -256,7 +238,7 @@ function mensajesTesis() {
 
       if (defensa.fecha_defensa) {
         return mensaje(
-          'Tribunal revisor designado',
+          'Defensa programada',
           partes.join(' '),
           ACCION_ESTUDIANTE,
           'Defensa en la fecha indicada',
@@ -264,10 +246,10 @@ function mensajesTesis() {
       }
 
       return mensaje(
-        'Tribunal revisor designado',
+        'Pendiente la fecha de defensa',
         partes.join(' '),
         ACCION_KARDEX,
-        'Fecha de defensa',
+        'Programación de la fecha de defensa',
       );
     },
     titulado: (tramite) => {

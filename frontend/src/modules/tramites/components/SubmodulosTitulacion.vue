@@ -14,7 +14,7 @@
         Todos los pasos de tu trámite están registrados.
       </p>
 
-      <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div v-for="grupo in grupos" :key="grupo.modulo" class="rounded-xl bg-white/5 ring-1 ring-white/10 p-3.5">
           <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">{{ grupo.label }}</p>
           <ul class="mt-2 space-y-2">

@@ -235,6 +235,7 @@
 import { TimelineTramite, useTramitesStore, formatoEstado, ESTADOS_TERMINALES } from '@/modules/tramites';
 import { useTesisStore, reoptarInfo } from '@/modules/tesis';
 import { useTrabajoDirigidoStore } from '@/modules/trabajodirigido';
+import { useToastStore } from '@/core/stores/toast';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useEstudianteStore } from '../stores/estudiante';
 import SeguimientoTitulacion from '../components/SeguimientoTitulacion.vue';
@@ -247,6 +248,7 @@ const tramitesStore = useTramitesStore();
 const estudianteStore = useEstudianteStore();
 const tesisStore = useTesisStore();
 const trabajoDirigidoStore = useTrabajoDirigidoStore();
+const toastStore = useToastStore();
 
 // Es null cuando el perfil aún no fue registrado.
 const perfilEstudiante = computed(() => estudianteStore.perfilEstudiante);
@@ -325,6 +327,15 @@ function alVolverPestana() {
     }
 }
 
+// El menú lateral pide un refresco cuando se hace clic en «Mi Trámite» estando
+// ya en el portal. Así el botón siempre responde y muestra el estado más
+// reciente registrado por Kardex, sin esperar al sondeo de 30 s.
+async function alPedirRefresco(evento) {
+    if (evento.detail?.ruta && evento.detail.ruta !== '/estudiante') return;
+    toastStore.info('Actualizando la información de tu trámite...');
+    await refrescarTramiteSilencioso();
+}
+
 // Seguimiento en vivo: mientras haya un trámite activo, el portal re-consulta
 // su estado para reflejar al instante los módulos que va registrando Kardex en
 // cualquiera de las modalidades (incluido el "Siguiente paso").
@@ -356,11 +367,13 @@ onMounted(async () => {
         trabajoDirigidoStore.cargarConfig(),
     ]);
     document.addEventListener('visibilitychange', alVolverPestana);
+    window.addEventListener('app:refrescar-vista', alPedirRefresco);
 });
 
 onUnmounted(() => {
     clearInterval(timerRefresco);
     document.removeEventListener('visibilitychange', alVolverPestana);
+    window.removeEventListener('app:refrescar-vista', alPedirRefresco);
 });
 
 // El perfil pudo llegar ya cargado desde el login; en ese caso no es "sin perfil".

@@ -16,7 +16,16 @@ const ORDEN_ESTADOS = [
   'perfil_aprobado',
   'tutor_asignado',
   'tema_aprobado',
+  'investigacion_en_desarrollo',
+  'documento_final_presentado',
+  'comision_revisora',
+  'insuficiente',
+  'suficiente',
   'tribunal_asignado',
+  'solicitud_fecha_defensa',
+  'defensa_programada',
+  'defensa_en_curso',
+  'defensa_aprobada',
   'titulado',
 ];
 
@@ -71,7 +80,7 @@ export function submodulosTitulacion(tramite) {
       id: 'remision',
       modulo: config.moduloPerfil,
       moduloLabel: config.etiquetaPerfil,
-      label: 'Perfil remitido al HCC1',
+      label: 'Perfil remitido al HCC',
       detalle: '',
       completado: alcanzo(estado, 'pendiente_concejo_universitario'),
     },
@@ -92,11 +101,20 @@ export function submodulosTitulacion(tramite) {
       completado: Boolean(tema.tutor_id || tramite.tutor),
     },
     {
+      id: 'investigacion',
+      modulo: 'investigacion',
+      moduloLabel: 'Investigación',
+      label: 'Desarrollo de la investigación',
+      detalle: '',
+      completado: Boolean(tema.fecha_nota_suficiencia) || alcanzo(estado, 'documento_final_presentado'),
+    },
+    {
       id: 'nota_suficiencia',
-      modulo: 'aprobacion_tema',
-      moduloLabel: 'Tema y tutor',
+      modulo: 'investigacion',
+      moduloLabel: 'Investigación',
       label: 'Nota de suficiencia del tutor',
       detalle: '',
+      // La nota del tutor cierra la investigación y habilita al tribunal.
       completado: Boolean(tema.fecha_nota_suficiencia),
     },
     {

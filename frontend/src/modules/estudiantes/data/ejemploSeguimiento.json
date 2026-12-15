@@ -11,7 +11,7 @@
         "registro_universitario": "2020-12345",
         "ci": "9876543"
       },
-      "porcentaje": 45,
+      "porcentaje": 30,
       "estadoGlobal": {
         "clave": "proceso",
         "label": "En proceso",
@@ -32,13 +32,24 @@
         {
           "id": "aprobacion_tema",
           "nombre": "Tema y tutor",
-          "estado": "actual",
-          "estadoLabel": "En curso",
-          "fecha": "15 sept 2026",
-          "fechaISO": "2026-09-15",
-          "aviso": "Desarrollas tu investigación con tu tutor dentro del plazo establecido.",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "01 sept 2026",
+          "fechaISO": "2026-09-01",
+          "aviso": "Tema y Tutor Aprobados · 01 sept 2026",
           "icon": "book",
           "badge": "Tema y Tutor Aprobados"
+        },
+        {
+          "id": "investigacion",
+          "nombre": "Investigación",
+          "estado": "actual",
+          "estadoLabel": "En curso",
+          "fecha": "",
+          "fechaISO": "",
+          "aviso": "El tema y el tutor ya están registrados. Falta la nota de suficiencia del tutor.",
+          "icon": "book",
+          "badge": "Investigación concluida"
         },
         {
           "id": "tribunal_revisor",
@@ -64,16 +75,16 @@
         }
       ],
       "pasoActual": {
-        "id": "aprobacion_tema",
-        "nombre": "Tema y tutor",
+        "id": "investigacion",
+        "nombre": "Investigación",
         "titulo": "Investigación en desarrollo",
-        "detalle": "Desarrollas tu investigación con tu tutor dentro del plazo establecido.",
-        "siguiente": "Presentación del documento final de tu tesis",
-        "tipo": "warning",
-        "icon": "alert-triangle",
-        "etiqueta": "Acción tuya",
-        "indice": 2,
-        "total": 4
+        "detalle": "El tema y el tutor ya están registrados. Falta la nota de suficiencia del tutor.",
+        "siguiente": "Nota de suficiencia del tutor y designación del tribunal revisor",
+        "tipo": "info",
+        "icon": "clock",
+        "etiqueta": "En curso",
+        "indice": 3,
+        "total": 5
       }
     },
     {
@@ -109,11 +120,22 @@
           "nombre": "Tema y tutor",
           "estado": "completado",
           "estadoLabel": "Completado",
-          "fecha": "12 ago 2026",
-          "fechaISO": "2026-08-12",
-          "aviso": "Tema y Tutor Aprobados · 12 ago 2026",
+          "fecha": "20 jul 2026",
+          "fechaISO": "2026-07-20",
+          "aviso": "Tema y Tutor Aprobados · 20 jul 2026",
           "icon": "book",
           "badge": "Tema y Tutor Aprobados"
+        },
+        {
+          "id": "investigacion",
+          "nombre": "Investigación",
+          "estado": "completado",
+          "estadoLabel": "Completado",
+          "fecha": "12 ago 2026",
+          "fechaISO": "2026-08-12",
+          "aviso": "Investigación concluida · 12 ago 2026",
+          "icon": "book",
+          "badge": "Investigación concluida"
         },
         {
           "id": "tribunal_revisor",
@@ -122,7 +144,7 @@
           "estadoLabel": "En curso",
           "fecha": "20 sept 2026",
           "fechaISO": "2026-09-20",
-          "aviso": "Tu tribunal revisor fue designado. Notas de suficiencia registradas: 2 de 3.",
+          "aviso": "Notas de suficiencia registradas: 2 de 3.",
           "icon": "users",
           "badge": "Tribunal Asignado"
         },
@@ -141,14 +163,14 @@
       "pasoActual": {
         "id": "tribunal_revisor",
         "nombre": "Revisión del tribunal",
-        "titulo": "Tribunal revisor designado",
-        "detalle": "Tu tribunal revisor fue designado. Notas de suficiencia registradas: 2 de 3.",
+        "titulo": "Revisión del tribunal",
+        "detalle": "Notas de suficiencia registradas: 2 de 3.",
         "siguiente": "Notas de suficiencia de los miembros del tribunal",
         "tipo": "info",
         "icon": "clock",
         "etiqueta": "En curso",
-        "indice": 3,
-        "total": 4
+        "indice": 4,
+        "total": 5
       }
     },
     {
@@ -358,11 +380,11 @@
         "id": "sorteo_teorico",
         "nombre": "Examen teórico",
         "titulo": "Reapertura de tu examen",
-        "detalle": "Reprobaste uno o ambos exámenes.",
+        "detalle": "Nota del examen teórico por debajo del mínimo de aprobación.",
         "siguiente": "Reapertura del examen para rendir un nuevo intento",
         "tipo": "error",
         "icon": "alert-triangle",
-        "etiqueta": "Acción tuya",
+        "etiqueta": "Observado",
         "indice": 3,
         "total": 8
       }

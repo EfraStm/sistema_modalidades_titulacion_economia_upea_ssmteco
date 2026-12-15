@@ -104,6 +104,61 @@
           :tramite="tramite"
           @guardar="(datos, archivos) => guardar(m.id, datos, archivos || {})"
         />
+        <div
+          v-else-if="m.id === 'investigacion'"
+          :id="`modulo-${m.id}`"
+          class="card p-5 border"
+          :class="m.completado
+            ? 'border-emerald-500/30'
+            : (m.enProgreso ? 'border-orange-500/30' : 'border-white/10')"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl border flex items-center justify-center"
+                :class="m.completado
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                  : (m.enProgreso
+                    ? 'bg-orange-500/10 border-orange-500/30 text-orange-300'
+                    : 'bg-white/5 border-white/10 text-slate-400')"
+              >
+                <AppIcon name="book" :size="18" />
+              </div>
+              <div>
+                <h4 class="font-bold text-white uppercase">Investigación</h4>
+                <p class="text-xs text-slate-400">Desarrollo de la investigación</p>
+              </div>
+            </div>
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border"
+              :class="m.completado
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                : (m.enProgreso
+                  ? 'bg-orange-500/20 text-orange-300 border-orange-500/30'
+                  : 'bg-white/5 text-slate-400 border-white/10')"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full"
+                :class="m.completado ? 'bg-emerald-400' : (m.enProgreso ? 'bg-orange-400' : 'bg-slate-500')"
+              ></span>
+              {{ m.completado ? 'Completado' : (m.enProgreso ? 'En curso' : 'Pendiente') }}
+            </span>
+          </div>
+          <p class="mt-3 text-xs text-slate-400">
+            <template v-if="m.completado">
+              Nota de suficiencia del tutor registrada<template v-if="fechaInvestigacion">
+                el <span class="font-semibold text-slate-300">{{ fechaInvestigacion }}</span></template>;
+              la investigación concluyó y el trámite pasa al tribunal revisor.
+            </template>
+            <template v-else-if="m.enProgreso">
+              El estudiante desarrolla su investigación dentro del plazo. La etapa cierra
+              cuando el tutor entrega su nota de suficiencia.
+            </template>
+            <template v-else>
+              Se habilita al registrar la aprobación del tema y la designación del tutor.
+            </template>
+          </p>
+        </div>
         <ModuloTribunalRevisor
           v-else-if="m.id === 'tribunal_revisor'"
           :id="`modulo-${m.id}`"
@@ -165,6 +220,8 @@ import { computed, ref } from 'vue';
 import { useKardexStore } from '../../stores/kardex';
 import {
   configDeTramite,
+  investigacionConcluida,
+  moduloEnProgreso,
   modulosDe,
   modulosTitulacion,
   proximoModuloPendiente,
@@ -230,22 +287,44 @@ const tituloPerfilTramite = computed(() => tituloPerfil(props.tramite));
 
 const modulos = computed(() => {
   const proximo = proximoPendiente.value;
-  return modulosTitulacion(props.tramite).map((m, i) => ({
-    ...m,
-    enProgreso: !m.completado && i === proximo,
-    bloqueado: !m.completado && i !== proximo,
-  }));
+  const enCurso = moduloEnProgreso(props.tramite);
+  const investigacionCerrada = investigacionConcluida(props.tramite);
+
+  return modulosTitulacion(props.tramite).map((m, i) => {
+    // La investigación no tiene formulario: se cierra con la nota de
+    // suficiencia del tutor, aunque el porcentaje del flujo aún no la marque.
+    const completado = m.id === 'investigacion' ? investigacionCerrada : m.completado;
+    const activo = !completado && (i === proximo || m.id === enCurso);
+    return {
+      ...m,
+      completado,
+      enProgreso: activo,
+      bloqueado: !completado && !activo,
+    };
+  });
 });
 
 const fechaInicio = computed(() =>
   fechaLegible(props.tramite?.hitos?.solicitud_presentada || props.tramite?.created_at),
 );
 
+// Fecha con la que se cierra la etapa de investigación: la nota de suficiencia
+// del tutor o, en trámites heredados, la presentación del documento final o la
+// designación del tribunal.
+const fechaInvestigacion = computed(() => fechaLegible(
+  props.tramite?.hitos?.modulos?.aprobacion_tema?.fecha_nota_suficiencia
+  || props.tramite?.hitos?.tema_aprobado
+  || props.tramite?.hitos?.documento_final_presentado
+  || props.tramite?.hitos?.tribunal_asignado,
+));
+
 const editable = computed(() => Boolean(config.value));
 
 // Solo se corrige un módulo ya registrado; el perfil no se edita mientras está remitido al HCC.
 function puedeCorregir(modulo) {
   if (!editable.value || !modulo.completado) return false;
+  // La etapa de investigación no tiene formulario: solo se consulta.
+  if (modulo.id === 'investigacion') return false;
   return !(perfilRemitido.value && modulo.id === config.value?.moduloPerfil);
 }
 

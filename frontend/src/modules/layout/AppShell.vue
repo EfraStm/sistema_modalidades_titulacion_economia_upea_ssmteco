@@ -29,7 +29,7 @@
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            @click="open = false"
+            @click="alNavegar(item)"
             class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200"
             :class="isActive(item.to) ? 'bg-orange text-white shadow-lg shadow-orange-900/40' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
           >
@@ -69,7 +69,7 @@
           </div>
         </header>
 
-        <div class="flex-1 overflow-y-auto" :class="theme === 'light' ? 'bg-[#F4F6F9] light-theme' : ''">
+        <div ref="contenido" class="flex-1 overflow-y-auto" :class="theme === 'light' ? 'bg-[#F4F6F9] light-theme' : ''">
           <main class="p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
             <slot />
           </main>
@@ -103,6 +103,25 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const open = ref(false); // Controla el drawer del sidebar en móviles.
+const contenido = ref(null); // Contenedor desplazable del contenido.
+
+/**
+ * Maneja el clic en un ítem del menú.
+ *
+ * Si la ruta destino es la misma en la que ya estamos, Vue Router no recarga
+ * nada y el clic parece no responder. En ese caso se pide a la vista que
+ * refresque sus datos (evento `app:refrescar-vista`) y se vuelve al inicio del
+ * contenido, para que «Mi Trámite» siempre muestre la información más reciente.
+ */
+function alNavegar(item) {
+  open.value = false;
+  if (route.path !== item.to) return;
+
+  window.dispatchEvent(
+    new CustomEvent('app:refrescar-vista', { detail: { ruta: item.to } }),
+  );
+  contenido.value?.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 // Bloquea el scroll del body mientras el drawer móvil está abierto.
 watch(open, (value) => {

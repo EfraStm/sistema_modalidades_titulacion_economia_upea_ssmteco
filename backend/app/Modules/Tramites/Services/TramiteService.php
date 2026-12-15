@@ -569,7 +569,7 @@ class TramiteService extends BasePaginadoService
                     .'(mínimo de aprobación: '.$this->notaMinimaDefensa($modalidad).'). '
                     .'El flujo de titulación finaliza; el estudiante deberá '
                     .'volver a solicitar la modalidad de graduación.'
-                : "Módulo '{$modulo}' del flujo de titulación completado.");
+                : 'Se registró el avance del módulo en tu trámite de titulación.');
 
         if ($debeTransicionar) {
             try {

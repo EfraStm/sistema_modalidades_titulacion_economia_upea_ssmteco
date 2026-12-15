@@ -1,10 +1,14 @@
 // ============================================================================
 // Flujo de titulación por módulos (núcleo compartido).
 //
-// Describe el flujo de titulación como una secuencia de 6 módulos gestionados
-// por KARDEX. Cada módulo se completa desde un formulario propio y, al
+// Describe el flujo de titulación como una secuencia de cinco módulos
+// gestionados por KARDEX (perfil, tema y tutor, investigación, tribunal
+// revisor y defensa). Cada módulo se completa desde un formulario propio y, al
 // guardarse, avanza el trámite a su estado objetivo, registra sus datos en
-// `hitos.modulos` y recalcula el porcentaje de la barra de progreso.
+// `hitos.modulos` y recalcula el porcentaje de la barra de progreso. La
+// investigación no tiene formulario: se cierra cuando el tutor entrega su nota
+// de suficiencia (paso 3 del módulo de tema y tutor, estado `tema_aprobado`) y
+// deja paso a la revisión del tribunal revisor.
 //
 // El primer hito (Solicitud Presentada) no es un módulo: es el punto de partida
 // del flujo (0%).
@@ -174,7 +178,14 @@ export function modulosDe(config) {
       icon: 'file-text',
       badge: 'Perfil Aprobado',
     },
-    { id: 'aprobacion_tema', label: 'Tema y Tutor', estado: 'tema_aprobado', pct: 40, icon: 'book', badge: 'Tema y Tutor Aprobados' },
+    // Tema y tutor se registra en dos pasos: la designación del tutor deja el
+    // módulo en `tutor_asignado` y la nota de suficiencia lo cierra en
+    // `tema_aprobado`.
+    { id: 'aprobacion_tema', label: 'Tema y Tutor', estado: 'tutor_asignado', pct: 40, icon: 'book', badge: 'Tema y Tutor Aprobados' },
+    // Etapa de investigación: no tiene formulario propio. Se cierra con la
+    // nota de suficiencia del tutor (estado `tema_aprobado`) y deja paso a la
+    // revisión del tribunal.
+    { id: 'investigacion', label: 'Investigación', estado: 'tema_aprobado', pct: 48, icon: 'book', badge: 'Investigación concluida' },
     { id: 'tribunal_revisor', label: 'Tribunal Revisor', estado: 'tribunal_asignado', pct: 60, icon: 'users', badge: 'Tribunal Asignado' },
     {
       id: 'defensa',
@@ -320,8 +331,12 @@ export function modulosTitulacion(tramite) {
     const enProgreso = pct > previo && pct < m.pct;
     return {
       ...m,
-      completado: pct >= m.pct || Boolean(hitos[m.estado]),
-      actual: (pct >= previo && pct < m.pct) && !(pct >= m.pct),
+      // La investigación se cierra con la nota de suficiencia del tutor,
+      // aunque el porcentaje del flujo llegue a su meta después.
+      completado: m.id === 'investigacion'
+        ? investigacionConcluida(tramite)
+        : (pct >= m.pct || Boolean(hitos[m.estado])),
+      actual: enProgreso,
       enProgreso,
       bloqueado: false,
       datos: datosDeModulo(tramite, m.id),
@@ -330,8 +345,88 @@ export function modulosTitulacion(tramite) {
 }
 
 /**
+ * Módulo del flujo en el que está el trabajo PENDIENTE según el estado actual.
+ *
+ * En Tesis y Trabajo Dirigido la investigación se cierra con la nota de
+ * suficiencia del tutor, aunque el formulario que la registra siga siendo el de
+ * tema y tutor. El alias `perfil` se resuelve al identificador real de la
+ * modalidad.
+ *
+ * @param {Object|null} tramite Trámite del flujo de titulación.
+ * @returns {string|null} Identificador del módulo o null si no aplica.
+ */
+export function moduloEnProgreso(tramite) {
+  const estado = tramite?.estado_actual;
+  const modulo = {
+    solicitud_presentada: 'perfil',
+    pendiente_concejo_universitario: 'perfil',
+    perfil_rechazado: 'perfil',
+    rechazado: 'perfil',
+    perfil_aprobado: 'aprobacion_tema',
+    // El tutor ya está designado: la investigación está en curso hasta que se
+    // registre su nota de suficiencia.
+    tutor_asignado: 'investigacion',
+    investigacion_en_desarrollo: 'investigacion',
+    // La nota de suficiencia cierra la investigación y abre el tribunal.
+    tema_aprobado: 'tribunal_revisor',
+    documento_final_presentado: 'tribunal_revisor',
+    comision_revisora: 'tribunal_revisor',
+    insuficiente: 'tribunal_revisor',
+    suficiente: 'defensa',
+    tribunal_asignado: 'tribunal_revisor',
+    solicitud_fecha_defensa: 'defensa',
+    defensa_programada: 'defensa',
+    defensa_en_curso: 'defensa',
+    defensa_aprobada: 'defensa',
+    correcciones_90_dias: 'defensa',
+    publicado: 'defensa',
+    titulado: 'defensa',
+    aprobado: 'defensa',
+    reprobado: 'defensa',
+  }[estado] || null;
+
+  if (modulo === 'perfil') return configDeTramite(tramite)?.moduloPerfil || null;
+
+  // Con las tres notas del tribunal registradas, el trabajo pendiente pasa a
+  // la defensa aunque el estado siga siendo `tribunal_asignado`.
+  if (estado === 'tribunal_asignado' && notasTribunalCompletas(tramite)) return 'defensa';
+
+  return modulo;
+}
+
+/** true si los tres miembros del tribunal ya tienen su nota de suficiencia. */
+function notasTribunalCompletas(tramite) {
+  const tribunal = tramite?.hitos?.modulos?.tribunal_revisor?.tribunal || [];
+  return ROLES_TRIBUNAL.every((rol) => {
+    const miembro = tribunal.find((m) => m?.rol === rol);
+    return Boolean(miembro?.nota_suficiencia?.nombre || miembro?.nota_suficiencia_entregada);
+  });
+}
+
+/**
+ * true si la etapa de investigación ya concluyó.
+ *
+ * Se cierra con la nota de suficiencia del tutor o, en trámites heredados, al
+ * salir de los estados de investigación (`investigacion_en_desarrollo` sigue
+ * siendo investigación en curso aunque no exista todavía la nota).
+ *
+ * @param {Object|null} tramite Trámite del flujo de titulación.
+ * @returns {boolean}
+ */
+export function investigacionConcluida(tramite) {
+  const nota = tramite?.hitos?.modulos?.aprobacion_tema?.fecha_nota_suficiencia;
+  if (nota) return true;
+
+  const enCurso = ['tutor_asignado', 'investigacion_en_desarrollo'].includes(tramite?.estado_actual);
+  return !enCurso && pctTitulacion(tramite) >= PCT_POR_ESTADO.tema_aprobado;
+}
+
+/**
  * Índice del primer módulo pendiente (el formulario que debe habilitarse).
  * -1 cuando el flujo terminó (titulado) o quedó bloqueado por errores.
+ *
+ * La investigación se excluye porque no tiene formulario: el siguiente
+ * formulario editable es el tribunal revisor.
  */
 export function proximoModuloPendiente(tramite) {
   const config = configDeTramite(tramite);
@@ -341,7 +436,7 @@ export function proximoModuloPendiente(tramite) {
     return modulosDe(config).findIndex((m) => m.id === 'aprobacion_tema');
   }
   const pct = pctTitulacion(tramite);
-  return modulosDe(config).findIndex((m) => pct < m.pct);
+  return modulosDe(config).findIndex((m) => m.id !== 'investigacion' && pct < m.pct);
 }
 
 /** Indica si el trámite llegó al final del flujo (titulado u otro terminal). */
@@ -528,11 +623,28 @@ export function actualizacionesKardex(tramite) {
   if (!config) return [];
 
   const modulos = tramite?.hitos?.modulos || {};
+  const tema = modulos.aprobacion_tema || {};
+  const investigacionCerrada = investigacionConcluida(tramite);
+  const moduloActual = moduloEnProgreso(tramite);
+
   const lista = modulosDe(config).map((m) => {
     const datos = modulos[m.id] || null;
     const esPerfil = m.id === config.moduloPerfil;
+    const esInvestigacion = m.id === 'investigacion';
     const estadoModulo = esPerfil ? estadoPerfilDe(tramite) : m.estado;
-    const fecha = fechaDeModulo(tramite, estadoModulo);
+
+    // La investigación no guarda datos en `hitos.modulos`: su fecha es la de
+    // la nota de suficiencia del tutor (la que cierra la etapa) o, en trámites
+    // heredados, la del documento final o la designación del tribunal.
+    const fecha = esInvestigacion
+      ? (investigacionCerrada
+        ? tema.fecha_nota_suficiencia
+          || fechaDeModulo(tramite, 'tema_aprobado')
+          || fechaDeModulo(tramite, 'documento_final_presentado')
+          || fechaDeModulo(tramite, 'tribunal_asignado')
+        : null)
+      : fechaDeModulo(tramite, estadoModulo);
+
     return {
       id: m.id,
       label: m.label,
@@ -541,12 +653,16 @@ export function actualizacionesKardex(tramite) {
       icon: m.icon,
       fecha: fecha ? String(fecha).slice(0, 10) : null,
       campos: camposDeModulo(config, m.id, datos, tramite),
+      // El módulo del trabajo pendiente se muestra "En curso".
+      enProgreso: m.id === moduloActual,
     };
   });
 
   return lista.map((a) => ({
     ...a,
-    completado: a.campos.length > 0 || a.fecha !== null,
+    completado: a.id === 'investigacion'
+      ? investigacionCerrada
+      : (a.campos.length > 0 || a.fecha !== null),
   }));
 }
 
@@ -650,6 +766,10 @@ export function validarModulo(moduloId, datos = {}, modalidad = null) {
       }
       break;
     }
+    case 'investigacion':
+      // La etapa de investigación no tiene formulario: se cierra con la nota
+      // de suficiencia del tutor registrada en "Tema y Tutor".
+      break;
     case 'reporte':
       break;
     case 'publicacion':

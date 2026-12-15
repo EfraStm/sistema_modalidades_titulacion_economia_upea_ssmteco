@@ -29,9 +29,9 @@ import {
   ESTADOS_ERROR_TITULACION,
   actualizacionesKardex,
   configDeTramite,
+  moduloEnProgreso,
   pctTitulacion,
 } from '@/modules/tramites/utils/flujoTitulacion';
-import { mensajeDeEstado } from '@/modules/tramites/utils/mensajesEstado';
 import {
   actualizacionesExamen,
   esFlujoExamen,
@@ -69,6 +69,7 @@ const ETIQUETAS_PASO = {
   perfil_tesis: 'Propuesta y perfil',
   perfil_proyecto: 'Inscripción y perfil',
   aprobacion_tema: 'Tema y tutor',
+  investigacion: 'Investigación',
   tribunal_revisor: 'Revisión del tribunal',
   defensa: 'Defensa y titulación',
 
@@ -98,39 +99,11 @@ const ETIQUETAS_POR_MODALIDAD = {
 /**
  * Módulo donde está el trabajo PENDIENTE del trámite según su estado.
  *
- * No siempre coincide con el módulo del último registro: por ejemplo, cuando
- * el HCC ya aprobó el tema (`tema_aprobado`), el paso que sigue es el tribunal
- * revisor. El valor `'perfil'` se resuelve al id real del perfil de la
- * modalidad (`perfil_tesis` o `perfil_proyecto`).
+ * Para Examen de Grado y Excelencia Académica no siempre coincide con el módulo
+ * del último registro. Tesis y Trabajo Dirigido usan el mapeo compartido del
+ * flujo (`moduloEnProgreso`).
  */
-const MODULO_EN_CURSO_TITULACION = {
-  solicitud_presentada: 'perfil',
-  pendiente_concejo_universitario: 'perfil',
-  perfil_rechazado: 'perfil',
-  perfil_aprobado: 'aprobacion_tema',
-  tutor_asignado: 'aprobacion_tema',
-  tema_aprobado: 'tribunal_revisor',
-  investigacion_en_desarrollo: 'aprobacion_tema',
-  documento_final_presentado: 'tribunal_revisor',
-  comision_revisora: 'tribunal_revisor',
-  insuficiente: 'tribunal_revisor',
-  suficiente: 'defensa',
-  tribunal_asignado: 'tribunal_revisor',
-  solicitud_fecha_defensa: 'defensa',
-  defensa_programada: 'defensa',
-  defensa_en_curso: 'defensa',
-  defensa_aprobada: 'defensa',
-  correcciones_90_dias: 'defensa',
-  publicado: 'defensa',
-  titulado: 'defensa',
-  aprobado: 'defensa',
-  reprobado: 'defensa',
-  rechazado: 'perfil',
-};
-
 const MODULO_EN_CURSO = {
-  'Tesis de Grado': MODULO_EN_CURSO_TITULACION,
-  'Trabajo Dirigido': MODULO_EN_CURSO_TITULACION,
   'Examen de Grado': {
     solicitud_presentada: 'verificacion_intentos',
     intentos_verificados: 'habilitacion_examen',
@@ -254,25 +227,19 @@ function resolverModulo(tramite, modulo) {
 /**
  * Módulo donde está el trabajo pendiente.
  *
- * En Tesis/Trabajo Dirigido el estado `tribunal_asignado` es especial: el
- * tribunal ya fue designado, pero el trámite sigue en ese módulo hasta que se
- * registren las tres notas de suficiencia. Cuando ya están todas, el trabajo
- * pendiente pasa a la defensa.
+ * En Tesis y Trabajo Dirigido lo resuelve el flujo compartido: la investigación
+ * abarca desde la designación del tutor hasta la nota de suficiencia, y con las
+ * tres notas del tribunal registradas el trabajo pendiente pasa a la defensa.
  */
 function moduloEnCurso(tramite) {
+  if (configDeTramite(tramite)) return moduloEnProgreso(tramite);
+
   const modalidad = modalidadDe(tramite);
   const estado = tramite?.estado_actual;
   const mapa = MODULO_EN_CURSO[modalidad];
   if (!mapa) return null;
 
-  if (estado === 'tribunal_asignado') {
-    const info = mensajeDeEstado(tramite);
-    const notas = /Notas de suficiencia registradas:\s*([0-3])\s*de\s*3/i.exec(info?.detalle || '');
-    if (notas && notas[1] !== '3') return 'tribunal_revisor';
-    return 'defensa';
-  }
-
-  return resolverModulo(tramite, mapa[estado] || null);
+  return mapa[estado] || null;
 }
 
 /** Paso que debe mostrarse como observado. */

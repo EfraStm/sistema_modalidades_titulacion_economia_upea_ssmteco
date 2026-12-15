@@ -42,12 +42,12 @@
               </span>
             </div>
 
-            <p class="mt-0.5 text-xs sm:text-sm leading-relaxed" :class="aviso.textoClase">
+            <p v-if="aviso.descripcion" class="mt-1 text-sm font-medium leading-relaxed" :class="aviso.textoClase">
               {{ aviso.descripcion }}
             </p>
 
-            <p v-if="aviso.siguiente" class="mt-2 text-xs sm:text-sm leading-relaxed font-semibold" :class="aviso.tituloClase">
-              Siguiente paso: <span class="font-normal" :class="aviso.textoClase">{{ aviso.siguiente }}</span>
+            <p v-if="aviso.siguiente" class="mt-2 text-sm font-bold leading-relaxed" :class="aviso.tituloClase">
+              Siguiente paso: <span class="font-semibold" :class="aviso.textoClase">{{ aviso.siguiente }}</span>
             </p>
 
             <ul v-if="aviso.detalles.length" class="mt-2 flex flex-wrap gap-1.5">

@@ -35,13 +35,13 @@
               </span>
               <div class="min-w-0">
                 <p class="text-sm font-bold truncate" :class="act.completado ? 'text-white' : 'text-slate-300'">{{ act.label }}</p>
-                <p class="text-[11px] font-semibold uppercase tracking-wide" :class="act.completado ? 'text-orange-300' : 'text-slate-500'">
-                  {{ act.completado ? act.badge : 'Pendiente' }}
+                <p class="text-[11px] font-semibold uppercase tracking-wide" :class="act.completado || act.enProgreso ? 'text-orange-300' : 'text-slate-500'">
+                  {{ act.completado ? act.badge : (act.enProgreso ? 'En curso' : 'Pendiente') }}
                 </p>
               </div>
             </div>
-            <span v-if="act.fecha" class="text-xs text-slate-400 inline-flex items-center gap-1 shrink-0">
-              <AppIcon name="calendar" :size="12" />
+            <span v-if="act.fecha" class="text-sm font-semibold text-slate-600 inline-flex items-center gap-1 shrink-0">
+              <AppIcon name="calendar" :size="13" />
               {{ fechaLegible(act.fecha) }}
             </span>
           </div>
@@ -61,7 +61,9 @@
               </dd>
             </div>
           </dl>
-          <p v-else class="mt-2 text-xs text-slate-500">Aún no registrado por Kardex.</p>
+          <p v-else class="mt-2 text-sm font-medium text-slate-600">
+            {{ act.completado ? 'Completado.' : (act.enProgreso ? 'En curso.' : 'Aún no registrado.') }}
+          </p>
 
           <!-- Avisos del estudiante correspondientes a esta acción de KARDEX -->
           <div v-if="avisosDeAccion(act).length" class="mt-3 space-y-2 border-t border-white/10 pt-3">
@@ -88,11 +90,11 @@
                     {{ aviso.etiqueta }}
                   </span>
                 </div>
-                <p class="mt-0.5 text-xs leading-relaxed" :class="aviso.textoClase">
+                <p v-if="aviso.descripcion" class="mt-1 text-sm font-medium leading-relaxed" :class="aviso.textoClase">
                   {{ aviso.descripcion }}
                 </p>
-                <p v-if="aviso.siguiente" class="mt-2 text-xs leading-relaxed font-semibold" :class="aviso.tituloClase">
-                  Siguiente paso: <span class="font-normal" :class="aviso.textoClase">{{ aviso.siguiente }}</span>
+                <p v-if="aviso.siguiente" class="mt-2 text-sm font-bold leading-relaxed" :class="aviso.tituloClase">
+                  Siguiente paso: <span class="font-semibold" :class="aviso.textoClase">{{ aviso.siguiente }}</span>
                 </p>
                 <ul v-if="aviso.detalles.length" class="mt-2 flex flex-wrap gap-1.5">
                   <li
@@ -132,7 +134,7 @@ const props = defineProps({
   icon: { type: String, default: 'clipboard' },
   descripcion: {
     type: String,
-    default: 'Aqui se ve todos los registros de tu Trámite.',
+    default: 'Aquí se ven todos los registros de tu trámite.',
   },
 });
 
@@ -161,11 +163,13 @@ function esDestacado(act) {
 }
 
 function claseTarjeta(act) {
+  if (act.enProgreso) return 'bg-orange-500/10 ring-orange-500/30';
   if (!act.completado) return 'bg-white/[0.03] ring-white/10 opacity-80';
   return esDestacado(act) ? 'bg-emerald-500/10 ring-emerald-500/30' : 'bg-white/5 ring-white/10';
 }
 
 function claseIcono(act) {
+  if (act.enProgreso) return 'bg-orange-500/10 text-orange-300 ring-orange-500/30';
   if (!act.completado) return 'bg-slate-500/10 text-slate-400 ring-slate-500/30';
   return esDestacado(act)
     ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/40'

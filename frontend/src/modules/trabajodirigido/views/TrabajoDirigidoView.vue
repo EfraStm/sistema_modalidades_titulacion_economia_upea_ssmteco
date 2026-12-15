@@ -84,7 +84,7 @@
               </div>
 
               <!-- Resumen de fases del flujo -->
-              <div class="mt-6 grid sm:grid-cols-7 gap-2">
+              <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 <div v-for="fase in FASES_TRABAJO_DIRIGIDO" :key="fase.id"
                      class="rounded-xl px-3 py-3 ring-1 ring-white/10 bg-white/5 text-center">
                   <AppIcon :name="fase.icon" :size="18" class="mx-auto text-orange-300 mb-1" />
@@ -184,7 +184,7 @@
           </div>
 
           <!-- Indicador de fase actual -->
-          <div class="mt-5 grid sm:grid-cols-7 gap-2">
+          <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <div v-for="fase in FASES_TRABAJO_DIRIGIDO" :key="fase.id"
                  class="rounded-xl px-3 py-3 ring-1 transition text-center"
                  :class="estadoFase(fase).contenedor">

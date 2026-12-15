@@ -17,7 +17,7 @@
 /** Tesis de Grado en proceso: perfil y tema completados, investigación en curso. */
 export const mockTesisEnProceso = {
   id_tramite: 9001,
-  estado_actual: 'investigacion_en_desarrollo',
+  estado_actual: 'tutor_asignado',
   modalidad: { nombre: 'Tesis de Grado' },
   estudiante: {
     registro_universitario: '2020-12345',
@@ -30,9 +30,7 @@ export const mockTesisEnProceso = {
     pendiente_concejo_universitario: '2026-08-12',
     perfil_aprobado: '2026-08-20',
     tutor_asignado: '2026-09-01',
-    tema_aprobado: '2026-09-15',
-    investigacion_en_desarrollo: '2026-09-16',
-    limite_presentacion: '2027-03-16',
+    limite_presentacion: '2027-03-01',
     modulos: {
       perfil_tesis: {
         titulo: 'Impacto económico del comercio electrónico en las Mipymes de La Paz',
@@ -44,8 +42,6 @@ export const mockTesisEnProceso = {
         fecha_resolucion: '2026-09-01',
         tema_investigacion: 'Comercio electrónico y crecimiento de las Mipymes',
         tutor_id: 7,
-        nota_suficiencia_tutor_numero: 'NS-004/2026',
-        fecha_nota_suficiencia: '2026-09-15',
       },
     },
   },
@@ -54,8 +50,6 @@ export const mockTesisEnProceso = {
     { nombre_estado: 'pendiente_concejo_universitario', created_at: '2026-08-12T11:00:00' },
     { nombre_estado: 'perfil_aprobado', created_at: '2026-08-20T15:10:00' },
     { nombre_estado: 'tutor_asignado', created_at: '2026-09-01T10:00:00' },
-    { nombre_estado: 'tema_aprobado', created_at: '2026-09-15T16:45:00' },
-    { nombre_estado: 'investigacion_en_desarrollo', created_at: '2026-09-16T08:00:00' },
   ],
 };
 
