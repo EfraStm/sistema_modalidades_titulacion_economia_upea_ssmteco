@@ -178,7 +178,7 @@ const modulos = computed(() =>
             badge,
             datos: datosModulo(m),
             ring: badge.ring,
-            icono: m.completado ? 'text-emerald-300' : m.enProgreso ? 'text-orange-300' : 'text-slate-400',
+            icono: m.completado ? 'text-emerald-300' : 'text-red-300',
         };
     }),
 );
@@ -188,9 +188,9 @@ function estadoModulo(m) {
         return { label: 'Listo', cls: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30', ring: 'ring-emerald-500/30' };
     }
     if (m.enProgreso) {
-        return { label: 'En curso', cls: 'bg-orange-500/15 text-orange-200 ring-orange-500/30', ring: 'ring-orange-500/40' };
+        return { label: 'En curso', cls: 'bg-red-500/15 text-red-300 ring-red-500/30', ring: 'ring-red-500/40' };
     }
-    return { label: 'Pendiente', cls: 'bg-white/5 text-slate-400 ring-white/10', ring: 'ring-white/10' };
+    return { label: 'Pendiente', cls: 'bg-red-500/10 text-red-300 ring-red-500/30', ring: 'ring-red-500/30' };
 }
 
 function datosModulo(m) {

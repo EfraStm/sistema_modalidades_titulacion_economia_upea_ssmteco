@@ -164,16 +164,20 @@
               {{ paso.aviso }}
             </p>
 
-            <!-- Encabezados de las acciones registradas por Kardex en la etapa
-                 de defensa; el detalle se consulta en "Ver detalle del trámite". -->
+            <!-- Acciones del paso: verde con check si Kardex ya las registró,
+                 rojo si aún están pendientes. El detalle se consulta en
+                 "Ver detalle del trámite". -->
             <ul v-if="paso.acciones?.length" class="mt-3 flex flex-wrap gap-1.5">
               <li
                 v-for="accion in paso.acciones"
-                :key="accion"
-                class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300"
+                :key="accion.etiqueta"
+                class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                :class="accion.completado
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-red-500/30 bg-red-500/10 text-red-300'"
               >
-                <AppIcon name="check" :size="11" />
-                {{ accion }}
+                <AppIcon :name="accion.completado ? 'check' : 'clock'" :size="11" />
+                {{ accion.etiqueta }}
               </li>
             </ul>
           </div>

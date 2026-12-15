@@ -22,7 +22,7 @@
               v-for="item in grupo.items"
               :key="item.id"
               class="flex items-start gap-2 text-sm"
-              :class="item.completado ? 'text-emerald-300' : item.actual ? 'text-orange-200 font-semibold' : 'text-slate-400'"
+              :class="item.completado ? 'text-emerald-300' : item.actual ? 'text-red-300 font-semibold' : 'text-red-400'"
             >
               <AppIcon :name="item.completado ? 'check-circle' : 'clock'" :size="15" class="mt-0.5 shrink-0" />
               <span>

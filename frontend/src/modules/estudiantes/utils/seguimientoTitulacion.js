@@ -32,6 +32,7 @@ import {
   moduloEnProgreso,
   pctTitulacion,
 } from '@/modules/tramites/utils/flujoTitulacion';
+import { submodulosTitulacion } from '@/modules/tramites/utils/submodulos';
 import {
   actualizacionesExamen,
   esFlujoExamen,
@@ -358,6 +359,99 @@ function avisoDePaso({ tramite, estadoPaso, act, fecha, aviso, observacion }) {
   return 'Aún no inicia. Se habilitará cuando se complete el paso anterior.';
 }
 
+/**
+ * Acciones del paso de defensa (Tesis de Grado y Trabajo Dirigido).
+ *
+ * Cada acción queda tildada solo cuando Kardex registró el dato; las que aún
+ * faltan se devuelven sin tildar para mostrarlas en rojo.
+ */
+function accionesDefensa(campos, finalizado) {
+  const buscar = (etiqueta) => campos.find((campo) => campo.etiqueta === etiqueta);
+  const resolucion = buscar('Resolución HCC de aprobación');
+  const fechaResolucion = buscar('Fecha de la resolución');
+  const empastados = buscar('Empastados y CD');
+  const fechaDefensa = buscar('Fecha de defensa');
+  const notaFinal = buscar('Nota final');
+
+  const resolucionCompleta = Boolean(resolucion && fechaResolucion) || finalizado;
+  const empastadosCompletos = (Boolean(empastados) && empastados.valor === 'Entregados') || finalizado;
+  const fechaCompleta = Boolean(fechaDefensa?.valor) || finalizado;
+  const notaCompleta = Boolean(
+    notaFinal && notaFinal.valor !== null && notaFinal.valor !== undefined && notaFinal.valor !== '',
+  ) || finalizado;
+
+  return [
+    {
+      etiqueta: 'Resolución HCC de aprobación',
+      completado: resolucionCompleta,
+    },
+    {
+      etiqueta: 'Empastados y CD',
+      completado: empastadosCompletos,
+    },
+    {
+      etiqueta: fechaCompleta && fechaDefensa?.valor
+        ? `Fecha de defensa: ${fechaDefensa.valor}`
+        : 'Fecha de defensa',
+      completado: fechaCompleta,
+    },
+    {
+      etiqueta: notaCompleta && notaFinal?.valor !== undefined && notaFinal?.valor !== null && notaFinal?.valor !== ''
+        ? `Nota final: ${notaFinal.valor}`
+        : 'Nota final',
+      completado: notaCompleta,
+    },
+  ];
+}
+
+/**
+ * Lista de acciones de un paso del flujo de titulación: las completadas se
+ * muestran en verde y las pendientes en rojo.
+ */
+function accionesDePaso(act, { campos, finalizado, submodulos }) {
+  if (act.id === 'defensa') return accionesDefensa(campos, finalizado);
+
+  return submodulos
+    .filter((item) => item.modulo === act.id)
+    .map((item) => ({
+      etiqueta: item.label,
+      completado: item.completado,
+    }));
+}
+
+/** Etiquetas de la acción principal de cada módulo de Excelencia Académica. */
+const ACCIONES_EXCELENCIA = {
+  inicio_tramite: 'Solicitud presentada',
+  designacion_tribunal: 'Resolución HCC de designación del tribunal',
+  informe_tribunal: 'Informe de evaluación del tribunal',
+  resolucion_hcc: 'Calificaciones y calificación final',
+  acta_lectura: 'Generación y lectura del acta',
+  reporte: 'Reporte final de titulación',
+};
+
+/** Etiquetas de la acción principal de cada módulo del Examen de Grado. */
+const ACCIONES_EXAMEN = {
+  verificacion_intentos: 'Verificación documental e intentos',
+  habilitacion_examen: 'Resolución HCC de habilitación',
+  sorteo_teorico: 'Sorteo del examen teórico',
+  resolucion_resultado_teorico: 'Resolución de aprobación del teórico',
+  sorteo_especialidad: 'Sorteo del examen de especialidad',
+  resolucion_asignacion_notas: 'Resolución de asignación de notas',
+  asignacion_notas: 'Asignación de notas y resultado final',
+  reporte: 'Reporte final de titulación',
+};
+
+/**
+ * Acción de un paso para Excelencia Académica y Examen de Grado: verde si el
+ * módulo ya está registrado, rojo si aún está pendiente.
+ */
+function accionDeModulo(act, etiquetas, finalizado) {
+  return [{
+    etiqueta: etiquetas[act.id] || act.label || formatoEstado(act.id),
+    completado: finalizado || Boolean(act.completado),
+  }];
+}
+
 /** Aviso actual del trámite (el que genera `avisosDe`). */
 function avisoActualDe(tramite, actualizaciones) {
   const avisos = avisosDe(tramite, actualizaciones);
@@ -402,6 +496,9 @@ export function resumenSeguimiento(tramite) {
   const actualizaciones = actualizacionesDe(tramite);
   if (!actualizaciones.length) return null;
 
+  const esFlujoTitulacion = Boolean(configDeTramite(tramite));
+  const submodulos = esFlujoTitulacion ? submodulosTitulacion(tramite) : [];
+
   const finalizado = esFinalizado(tramite);
   const observado = esObservado(tramite.estado_actual);
   const aviso = avisoActualDe(tramite, actualizaciones);
@@ -437,29 +534,18 @@ export function resumenSeguimiento(tramite) {
         || (esFlujoExamen(tramite) ? observacionDeExamen(tramite) : ''))
       : '';
 
-    // En Tesis de Grado y Trabajo Dirigido la etapa de defensa muestra los
-    // encabezados de las acciones registradas por Kardex. La fecha de defensa
-    // y la nota final incluyen su dato para que el estudiante sepa cuándo se
-    // presenta y su resultado; el resto del detalle queda en "Ver detalle del
-    // trámite".
-    const ACCIONES_DEFENSA = [
-      { etiqueta: 'Resolución HCC de aprobación' },
-      { etiqueta: 'Empastados y CD' },
-      { etiqueta: 'Fecha de defensa', incluirValor: true },
-      { etiqueta: 'Nota final', incluirValor: true },
-    ];
-    const campos = configDeTramite(tramite) && act.id === 'defensa'
-      ? (act.campos || [])
-      : [];
-    const acciones = ACCIONES_DEFENSA
-      .map(({ etiqueta, incluirValor }) => {
-        const campo = campos.find((item) => item.etiqueta === etiqueta);
-        if (!campo) return '';
-        return incluirValor && campo.valor !== undefined && campo.valor !== null && campo.valor !== ''
-          ? `${etiqueta}: ${campo.valor}`
-          : etiqueta;
-      })
-      .filter(Boolean);
+    // Cada paso muestra sus acciones como lista de verificación (verde = hecha,
+    // rojo = pendiente) en las cuatro modalidades. En la defensa de Tesis y
+    // Trabajo Dirigido se incluyen la fecha y la nota final; el resto del
+    // detalle queda en "Ver detalle del trámite".
+    let acciones = [];
+    if (esFlujoTitulacion) {
+      acciones = accionesDePaso(act, { campos: act.campos || [], finalizado, submodulos });
+    } else if (esFlujoExcelencia(tramite)) {
+      acciones = accionDeModulo(act, ACCIONES_EXCELENCIA, finalizado);
+    } else if (esFlujoExamen(tramite)) {
+      acciones = accionDeModulo(act, ACCIONES_EXAMEN, finalizado);
+    }
 
     return {
       id: act.id,
