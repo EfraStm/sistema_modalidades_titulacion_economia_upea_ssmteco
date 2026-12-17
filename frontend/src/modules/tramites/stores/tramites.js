@@ -25,7 +25,8 @@ export const useTramitesStore = defineStore('tramites', {
         estadisticas: { totales: { aprobados: 0, reprobados: 0, total: 0 }, porModalidad: [] },
         tramiteActivo: null,                                                    // Trámite más reciente del estudiante.
         tutorias: [],                                                           // Trámites donde el docente es tutor.
-        docentes: [],                                                           // Usuarios con rol docente (para asignar tutor).
+        docentes: [],                                                           // Docentes del registro académico (para asignar tutor).
+        tutoresExternos: [],                                                    // Tutores externos no docentes (Trabajo Dirigido).
         cargandoTramite: false,                                                 // true mientras se carga el trámite activo.
         _ts: {},                                                                // Marcas de tiempo de la última carga por clave.
         _seq: {},                                                               // Secuencia para descartar respuestas viejas de búsqueda.
@@ -209,6 +210,23 @@ export const useTramitesStore = defineStore('tramites', {
                 this._ts.docentes = Date.now();
             } catch (error) {
                 this.docentes = [];
+            }
+        },
+        /**
+         * Carga el catálogo de tutores externos no docentes desde
+         * GET /api/tutores-externos/catalogo (selector de Trabajo Dirigido).
+         *
+         * @param {boolean} [force=false] Si es true ignora la caché.
+         * @returns {Promise<void>}
+         */
+        async cargarTutoresExternos(force = false) {
+            if (!force && this._fresco('tutoresExternos', 300000)) return this.tutoresExternos;
+            try {
+                const { data } = await tramitesService.tutoresExternos();
+                this.tutoresExternos = data;
+                this._ts.tutoresExternos = Date.now();
+            } catch (error) {
+                this.tutoresExternos = [];
             }
         },
         /**

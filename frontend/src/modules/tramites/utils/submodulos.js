@@ -99,7 +99,10 @@ export function submodulosTitulacion(tramite) {
       moduloLabel: 'Tema y tutor',
       label: 'Tutor designado',
       detalle: '',
-      completado: Boolean(tema.tutor_id || tramite.tutor),
+      completado: Boolean(
+        (tema.tutor_id || tramite.tutor)
+        && (config.nombre !== 'Trabajo Dirigido' || tema.tutor_externo_id || tramite.tutor_externo),
+      ),
     },
     {
       id: 'investigacion',

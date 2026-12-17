@@ -578,6 +578,16 @@ function camposDeModulo(config, moduloId, datos, tramite) {
                 ? `Docente #${datos.tutor_id}`
                 : null,
         },
+        ...(config.nombre === 'Trabajo Dirigido' ? [{
+          etiqueta: 'Tutor externo (no docente)',
+          valor:
+            tramite?.tutor_externo
+              ? `${tramite.tutor_externo.nombres || tramite.tutor_externo.nombre} ${tramite.tutor_externo.apellidos}`
+                + (tramite.tutor_externo.cargo ? ` · ${tramite.tutor_externo.cargo}` : '')
+              : datos.tutor_externo_id
+                ? `Tutor externo #${datos.tutor_externo_id}`
+                : null,
+        }] : []),
         { etiqueta: 'N.º de Resolución HCC (tutor)', valor: datos.numero_resolucion_tutor },
         { etiqueta: 'Fecha de la resolución (tutor)', valor: fechaLegible(datos.fecha_resolucion_tutor) },
         {
@@ -759,6 +769,9 @@ export function validarModulo(moduloId, datos = {}, modalidad = null) {
         errores.push('Ingrese el tema de investigación (mínimo 5 caracteres).');
       }
       if (!val(datos.tutor_id)) errores.push('Seleccione el tutor asignado.');
+      if (modalidad === 'Trabajo Dirigido' && !val(datos.tutor_externo_id)) {
+        errores.push('Seleccione el tutor externo del Trabajo Dirigido.');
+      }
       if (Number(datos.paso) === 3) {
         if (!val(datos.fecha_nota_suficiencia)) {
           errores.push('Seleccione la fecha de la nota de suficiencia.');

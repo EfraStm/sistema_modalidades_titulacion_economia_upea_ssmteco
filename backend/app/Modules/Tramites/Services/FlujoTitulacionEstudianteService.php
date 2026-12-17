@@ -201,7 +201,7 @@ abstract class FlujoTitulacionEstudianteService
 
         $tramite->update(['hitos' => $hitos]);
 
-        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor');
+        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor', 'tutorExterno');
 
         if (! $yaSolicitada) {
             event(new FechaDefensaSolicitada($tramite, $user, $fechaSugerida));
@@ -394,7 +394,7 @@ abstract class FlujoTitulacionEstudianteService
             $this->registrarTituloPerfil($tramite, $titulo);
         });
 
-        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor');
+        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor', 'tutorExterno');
 
         return $this->tramiteService->formatear($tramite);
     }
@@ -490,7 +490,7 @@ abstract class FlujoTitulacionEstudianteService
             );
         });
 
-        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor');
+        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor', 'tutorExterno');
 
         event(new EstadoTramiteCambiado($tramite, $nuevoEstado, $observaciones));
 
@@ -546,7 +546,7 @@ abstract class FlujoTitulacionEstudianteService
             );
         });
 
-        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor');
+        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor', 'tutorExterno');
 
         event(new EstadoTramiteCambiado($tramite, $nuevoEstado, $observaciones));
 
@@ -607,7 +607,7 @@ abstract class FlujoTitulacionEstudianteService
             $tramite->update(['hitos' => $hitos]);
         });
 
-        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor');
+        $tramite->refresh()->load('modalidad', 'estudiante.user', 'documentos', 'estados.responsable', 'tutor', 'tutorExterno');
 
         return $this->tramiteService->formatear($tramite);
     }

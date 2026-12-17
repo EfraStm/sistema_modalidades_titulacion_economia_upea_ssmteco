@@ -142,8 +142,19 @@
             </tr>
             <tr>
                 <td class="etiqueta">Tutor asignado</td>
-                <td class="valor">{{ $tutor ? $tutor->nombres.' '.$tutor->apellidos : '—' }}</td>
+                <td class="valor">{{ $tutor ? $tutor->nombres.' '.$tutor->apellidos : '-' }}</td>
             </tr>
+            @if ($modalidad?->nombre === 'Trabajo Dirigido')
+                <tr>
+                    <td class="etiqueta">Tutor externo</td>
+                    <td class="valor">
+                        {{ $tutorExterno ? $tutorExterno->nombres.' '.$tutorExterno->apellidos : '-' }}
+                        @if ($tutorExterno?->cargo)
+                            <span style="font-weight:400; color:#64748b;">({{ $tutorExterno->cargo }})</span>
+                        @endif
+                    </td>
+                </tr>
+            @endif
         </table>
 
         @php

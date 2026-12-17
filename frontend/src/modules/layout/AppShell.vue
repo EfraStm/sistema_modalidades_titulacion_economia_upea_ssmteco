@@ -134,6 +134,7 @@ const navItems = computed(() => {
   const items = [];
   if (rol === 'admin') items.push({ to: '/admin', label: 'Usuarios', icon: 'users' });
   if (rol === 'admin') items.push({ to: '/admin/docentes', label: 'Docentes', icon: 'user-check' });
+  if (rol === 'admin') items.push({ to: '/admin/tutores-externos', label: 'Tutores Externos', icon: 'user-plus' });
   if (['kardex', 'secretaria', 'direccion', 'admin'].includes(rol)) {
     items.push({ to: '/kardex', label: 'Dashboard Kardex', icon: 'dash-grid' });
     items.push({ to: '/kardex/tramites', label: 'Trámites en Proceso', icon: 'folder' });

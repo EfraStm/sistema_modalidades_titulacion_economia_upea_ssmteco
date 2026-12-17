@@ -6,6 +6,7 @@ use App\Models\Docente;
 use App\Models\EstadoTramite;
 use App\Models\Modalidad;
 use App\Models\Tramite;
+use App\Models\TutorExterno;
 use App\Models\User;
 use App\Modules\Kardex\Services\VerificacionTituloService;
 use App\Modules\Tramites\Events\EstadoTramiteCambiado;
@@ -35,13 +36,13 @@ class TramiteService extends BasePaginadoService
 {
     /** Columnas estrictas del DETALLE de un trámite (prohibido `select *`). */
     private const DETALLE_COLUMNAS = [
-        'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor',
+        'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor', 'id_tutor_externo',
         'estado_actual', 'observaciones', 'hitos', 'created_at', 'updated_at',
     ];
 
     /** Columnas estrictas de los LISTADOS (solo lo que pinta el tablero). */
     private const LISTA_COLUMNAS = [
-        'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor',
+        'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor', 'id_tutor_externo',
         'estado_actual', 'hitos', 'created_at', 'updated_at',
     ];
 
@@ -54,6 +55,7 @@ class TramiteService extends BasePaginadoService
         'estados:id_estado,id_tramite,nombre_estado,descripcion,observaciones,id_usuario_responsable,created_at',
         'estados.responsable:id_usuario,nombres,apellidos,rol',
         'tutor:id_docente,nombre,apellidos,email,telefono,materia,ci',
+        'tutorExterno:id_tutor_externo,ci,nombre,apellidos,email,telefono,cargo',
     ];
 
     /** Eager-loads mínimos de los listados (tablero de revisión). */
@@ -62,6 +64,7 @@ class TramiteService extends BasePaginadoService
         'estudiante:id_estudiante,ci,nombres,apellidos,registro_universitario,promedio_global',
         'estudiante.user:id_usuario,estudiante_id,nombres,apellidos',
         'tutor:id_docente,nombre,apellidos',
+        'tutorExterno:id_tutor_externo,ci,nombre,apellidos,cargo',
         'documentos:id_documento,id_tramite,tipo_documento,ruta_archivo',
     ];
 
@@ -607,6 +610,12 @@ class TramiteService extends BasePaginadoService
         // y sus metadatos quedan en `hitos.modulos` para mostrarlos en el flujo.
         $datos = $this->guardarAdjuntosDelModulo($tramite, $actor, $modulo, $datos, $rechaza ? [] : $adjuntos);
 
+        // El tutor externo solo aplica al Trabajo Dirigido: en Tesis de Grado
+        // se descarta aunque el cliente lo envíe.
+        if ($modulo === 'aprobacion_tema' && $modalidad !== FlujoTitulacionModalidad::MODALIDAD_TRABAJO_DIRIGIDO) {
+            unset($datos['tutor_externo_id']);
+        }
+
         $hitos = $tramite->hitos ?? [];
         $soloHitos = ['hitos' => $hitos];
 
@@ -652,6 +661,19 @@ class TramiteService extends BasePaginadoService
                 ]);
             }
             $soloHitos['id_tutor'] = $tutor->id_docente;
+        }
+
+        // En Trabajo Dirigido también se designa un tutor externo no docente.
+        if ($modulo === 'aprobacion_tema'
+            && $modalidad === FlujoTitulacionModalidad::MODALIDAD_TRABAJO_DIRIGIDO
+            && ! empty($datos['tutor_externo_id'])) {
+            $tutorExterno = TutorExterno::find($datos['tutor_externo_id']);
+            if ($tutorExterno === null) {
+                throw ValidationException::withMessages([
+                    'datos' => ['El tutor externo seleccionado no es un registro válido.'],
+                ]);
+            }
+            $soloHitos['id_tutor_externo'] = $tutorExterno->id_tutor_externo;
         }
 
         $tramite->update($soloHitos);
@@ -1059,6 +1081,13 @@ class TramiteService extends BasePaginadoService
                 }
                 if (empty($datos['tutor_id'])) {
                     $errores[] = 'Seleccione el tutor asignado.';
+                }
+                if ($modalidad === FlujoTitulacionModalidad::MODALIDAD_TRABAJO_DIRIGIDO) {
+                    if (empty($datos['tutor_externo_id'])) {
+                        $errores[] = 'Seleccione el tutor externo del Trabajo Dirigido.';
+                    } elseif (! TutorExterno::whereKey($datos['tutor_externo_id'])->exists()) {
+                        $errores[] = 'El tutor externo seleccionado no es un registro válido.';
+                    }
                 }
                 if (array_key_exists('paso', $datos) && $paso === 3) {
                     if (! $val($datos['fecha_nota_suficiencia'] ?? null)) {

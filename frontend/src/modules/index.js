@@ -14,6 +14,7 @@ import authModule from './auth';
 import layoutModule from './layout';
 import estudiantesModule from './estudiantes';
 import docentesModule from './docentes';
+import tutoresExternosModule from './tutoresexternos';
 import notificacionesModule from './notificaciones';
 import tesisModule from './tesis';
 import examenModule from './examen';
@@ -28,6 +29,7 @@ export const modules = [
     layoutModule,
     estudiantesModule,
     docentesModule,
+    tutoresExternosModule,
     notificacionesModule,
     tesisModule,
     examenModule,

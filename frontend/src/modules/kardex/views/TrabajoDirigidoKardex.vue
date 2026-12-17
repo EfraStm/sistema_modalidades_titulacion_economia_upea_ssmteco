@@ -127,6 +127,7 @@
             ref="flujoTitulacionRef"
             :tramite="kardexStore.tramite"
             :docentes="docentes"
+            :tutores-externos="tutoresExternos"
             @guardado="sincronizarEstado"
             @consultar-coincidencia="consultarCoincidencia"
           />
@@ -322,7 +323,7 @@ import { useKardexStore } from '@/modules/kardex';
 import { fechaLegible, iniciales } from '@/modules/kardex/utils/formato';
 import { TimelineTramite, EstadoBadge, formatoEstado, ESTADOS_TERMINALES, useTramitesStore } from '@/modules/tramites';
 import { DESCRIPCION_ESTADO, countdownDe, tituloTrabajoDirigido, esFlujoTitulacion } from '@/modules/trabajodirigido';
-import { DOCENTES_MOCK } from '@/modules/kardex/mock/data';
+import { DOCENTES_MOCK, TUTORES_EXTERNOS_MOCK } from '@/modules/kardex/mock/data';
 import { useToastStore } from '@/core/stores/toast';
 import AppIcon from '@/ui/AppIcon.vue';
 import EmptyState from '@/ui/EmptyState.vue';
@@ -345,6 +346,12 @@ const flujoTitulacionRef = ref(null);
 // respaldo demo cuando la API no está disponible en modo simulado).
 const docentes = computed(() =>
   tramitesStore.docentes.length ? tramitesStore.docentes : DOCENTES_MOCK,
+);
+
+// Catálogo de tutores externos no docentes (selector de Trabajo Dirigido),
+// con respaldo demo cuando la API no está disponible en modo simulado.
+const tutoresExternos = computed(() =>
+  tramitesStore.tutoresExternos.length ? tramitesStore.tutoresExternos : TUTORES_EXTERNOS_MOCK,
 );
 
 // true cuando la modalidad del trámite incluye el paso "Tutor Asignado".
@@ -424,6 +431,7 @@ const actualizarPostulante = () => {
 onMounted(async () => {
   sincronizarEstado();
   tramitesStore.cargarDocentes();
+  tramitesStore.cargarTutoresExternos();
   const inicial = String(route.query.identificador || '').trim();
   if (inicial) {
     identificador.value = inicial;

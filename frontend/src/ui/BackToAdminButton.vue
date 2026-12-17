@@ -30,6 +30,7 @@ const esAdmin = computed(() => authStore.user?.rol === 'admin');
 
 const VISTAS_PRIMER_NIVEL = [
   '/admin/docentes',
+  '/admin/tutores-externos',
   '/kardex',
   '/kardex/tramites',
   '/kardex/tramites/concluidos',

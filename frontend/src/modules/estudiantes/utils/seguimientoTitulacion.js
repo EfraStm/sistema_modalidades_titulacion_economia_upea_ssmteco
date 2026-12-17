@@ -78,9 +78,9 @@ const ETIQUETAS_PASO = {
   verificacion_intentos: 'Inscripción y verificación',
   habilitacion_examen: 'Habilitación',
   sorteo_teorico: 'Examen teórico',
-  resolucion_resultado_teorico: 'Resolución del teórico',
+  resolucion_resultado_teorico: 'Resolución HCC  del resultado del exámen teórico',
   sorteo_especialidad: 'Examen de especialidad',
-  resolucion_asignacion_notas: 'Resolución de notas',
+  resolucion_asignacion_notas: '',
   asignacion_notas: 'Calificación final',
   reporte: 'Reporte y titulación',
 

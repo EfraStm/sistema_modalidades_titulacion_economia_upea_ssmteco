@@ -58,6 +58,19 @@
           <AppIcon name="user-check" :size="16" class="text-emerald-400" />
           <span class="text-sm font-semibold text-emerald-200">{{ nombreTutor }}</span>
         </div>
+        <div
+          v-if="esTrabajoDirigido"
+          class="rounded-xl bg-sky-500/10 border border-sky-500/30 px-3.5 py-2.5 flex items-center gap-2"
+        >
+          <AppIcon name="user-plus" :size="16" class="text-sky-300 shrink-0" />
+          <div class="min-w-0">
+            <p class="text-[11px] uppercase tracking-wider text-sky-300/80 font-semibold">Tutor externo (no docente)</p>
+            <p class="text-sm font-semibold text-sky-100 truncate">
+              {{ nombreTutorExterno }}
+              <span v-if="cargoTutorExterno" class="font-normal text-sky-200/80"> · {{ cargoTutorExterno }}</span>
+            </p>
+          </div>
+        </div>
         <dl
           v-if="datos.numero_resolucion_tutor || datos.fecha_resolucion_tutor"
           class="grid sm:grid-cols-2 gap-2.5"
@@ -382,6 +395,50 @@
         </p>
       </div>
 
+      <div v-if="esTrabajoDirigido" class="sm:col-span-2">
+        <label class="label">Asignación de Tutor Externo (no docente)</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+            <AppIcon name="search" :size="16" />
+          </span>
+          <input
+            v-model="busquedaExterna"
+            type="text"
+            class="input pl-10"
+            placeholder="Buscar tutor externo por nombre, CI o cargo..."
+            @focus="abrirListaExterna"
+            @blur="cerrarListaExterna"
+          />
+          <ul
+            v-if="abiertaExterna"
+            class="absolute z-20 mt-1 w-full rounded-xl border border-white/10 bg-slate-800 max-h-56 overflow-auto shadow-xl"
+          >
+            <li v-if="!tutoresExternosFiltrados.length" class="px-4 py-3 text-sm text-slate-400">
+              Sin coincidencias. El administrador debe registrar tutores externos.
+            </li>
+            <li
+              v-for="tutor in tutoresExternosFiltrados"
+              :key="tutor.id_tutor_externo"
+              class="px-4 py-2.5 text-sm text-slate-200 cursor-pointer hover:bg-orange-500/10 hover:text-orange-200 flex items-center gap-2"
+              @mousedown.prevent
+              @click="seleccionarTutorExterno(tutor)"
+            >
+              <AppIcon name="user" :size="14" class="text-slate-500 shrink-0" />
+              <span class="truncate">{{ tutor.nombres || tutor.nombre }} {{ tutor.apellidos }}</span>
+              <span v-if="tutor.cargo" class="ml-auto text-xs text-slate-400 truncate">{{ tutor.cargo }}</span>
+            </li>
+          </ul>
+        </div>
+        <p v-if="tutorExternoSeleccionado" class="mt-2 text-sm font-semibold text-sky-300 flex items-center gap-1.5">
+          <AppIcon name="user-check" :size="15" />
+          Tutor externo: {{ tutorExternoSeleccionado.nombres || tutorExternoSeleccionado.nombre }} {{ tutorExternoSeleccionado.apellidos }}
+          <span v-if="tutorExternoSeleccionado.cargo" class="font-normal text-sky-200/80">· {{ tutorExternoSeleccionado.cargo }}</span>
+        </p>
+        <p class="mt-1.5 text-xs text-slate-500">
+          Obligatorio para la modalidad de Trabajo Dirigido. El tutor externo no puede ser un docente de la carrera.
+        </p>
+      </div>
+
       <div class="sm:col-span-2 flex justify-end pt-1">
         <button type="button" class="btn-ghost text-sm px-4 py-2.5" :disabled="cargando" @click="guardar('designacion')">
           <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
@@ -486,6 +543,7 @@ const props = defineProps({
   editando: { type: Boolean, default: false },
   datos: { type: Object, default: null },
   docentes: { type: Array, default: () => [] },
+  tutoresExternos: { type: Array, default: () => [] },
   cargando: { type: Boolean, default: false },
   tituloPerfil: { type: String, default: '' },
   tramite: { type: Object, default: null },
@@ -501,6 +559,7 @@ const form = reactive({
   fecha_nota_suficiencia: props.datos?.fecha_nota_suficiencia || '',
   tema_investigacion: props.datos?.tema_investigacion || '',
   tutor_id: props.datos?.tutor_id || '',
+  tutor_externo_id: props.datos?.tutor_externo_id || '',
   perfil_aprobado: Boolean(props.datos?.perfil_aprobado),
   titulo_perfil: '',
 });
@@ -517,6 +576,7 @@ const firmaDatosServidor = computed(() => JSON.stringify({
   fecha_nota_suficiencia: props.datos?.fecha_nota_suficiencia || '',
   tema_investigacion: props.datos?.tema_investigacion || '',
   tutor_id: props.datos?.tutor_id || '',
+  tutor_externo_id: props.datos?.tutor_externo_id || '',
   perfil_aprobado: Boolean(props.datos?.perfil_aprobado),
 }));
 
@@ -530,6 +590,8 @@ function normalizarNumeroResolucionTutor() {
 
 const busqueda = ref('');
 const abierta = ref(false);
+const busquedaExterna = ref('');
+const abiertaExterna = ref(false);
 const errores = ref([]);
 const archivoResolucion = ref(null);
 const archivoResolucionTema = ref(null);
@@ -578,6 +640,17 @@ const tieneNotaSuficiencia = computed(() => (
   || Boolean(props.datos?.nota_suficiencia_tutor?.nombre)
 ));
 const tutorElegido = computed(() => props.docentes.find((d) => d.id_docente === Number(form.tutor_id)));
+const esTrabajoDirigido = computed(() => props.tramite?.modalidad?.nombre === 'Trabajo Dirigido');
+const tutorExternoSeleccionado = computed(() => props.tutoresExternos.find(
+  (t) => t.id_tutor_externo === Number(form.tutor_externo_id),
+));
+const tutorExternoRegistrado = computed(() => {
+  const id = Number(props.datos?.tutor_externo_id || props.tramite?.tutor_externo?.id_tutor_externo || 0);
+  if (!id) return null;
+  return props.tutoresExternos.find((t) => t.id_tutor_externo === id)
+    || (Number(props.tramite?.tutor_externo?.id_tutor_externo) === id ? props.tramite.tutor_externo : null)
+    || { id_tutor_externo: id, nombre: `Tutor externo #${id}`, apellidos: '', cargo: '' };
+});
 const debeAprobarPerfil = computed(
   () => props.tramite?.estado_actual === 'pendiente_concejo_universitario' && !props.completado,
 );
@@ -588,11 +661,29 @@ const docentesFiltrados = computed(() => {
   return props.docentes.filter((d) => `${d.nombres} ${d.apellidos}`.toLowerCase().includes(q));
 });
 
+const tutoresExternosFiltrados = computed(() => {
+  const q = busquedaExterna.value.trim().toLowerCase();
+  if (!q) return props.tutoresExternos;
+  return props.tutoresExternos.filter((t) => (
+    `${t.nombres || t.nombre || ''} ${t.apellidos} ${t.ci || ''} ${t.cargo || ''}`
+      .toLowerCase()
+      .includes(q)
+  ));
+});
+
 const nombreTutor = computed(() => {
   if (!props.datos?.tutor_id) return 'No registrado';
   const doc = props.docentes.find((d) => d.id_docente === Number(props.datos.tutor_id));
   return doc ? `${doc.nombres} ${doc.apellidos}` : `Docente #${props.datos.tutor_id}`;
 });
+
+const nombreTutorExterno = computed(() => {
+  const tutor = tutorExternoRegistrado.value;
+  if (!tutor) return 'No registrado';
+  return `${tutor.nombres || tutor.nombre || ''} ${tutor.apellidos || ''}`.trim();
+});
+
+const cargoTutorExterno = computed(() => tutorExternoRegistrado.value?.cargo || '');
 
 const documentosGuardados = computed(() => [
   {
@@ -625,6 +716,22 @@ function seleccionar(doc) {
   form.tutor_id = doc.id_docente;
   busqueda.value = `${doc.nombres} ${doc.apellidos}`;
   abierta.value = false;
+}
+
+function abrirListaExterna() {
+  if (tutorExternoSeleccionado.value) busquedaExterna.value = '';
+  abiertaExterna.value = true;
+}
+
+function cerrarListaExterna() {
+  abiertaExterna.value = false;
+}
+
+function seleccionarTutorExterno(tutor) {
+  form.tutor_externo_id = tutor.id_tutor_externo;
+  const nombre = `${tutor.nombres || tutor.nombre || ''} ${tutor.apellidos || ''}`.trim();
+  busquedaExterna.value = tutor.cargo ? `${nombre} · ${tutor.cargo}` : nombre;
+  abiertaExterna.value = false;
 }
 
 function handleResolucion(event) {
@@ -679,6 +786,9 @@ function obtenerDatos() {
     tema_investigacion: form.tema_investigacion.trim(),
     tutor_id: form.tutor_id,
   };
+  if (esTrabajoDirigido.value) {
+    datos.tutor_externo_id = form.tutor_externo_id;
+  }
   if (debeAprobarPerfil.value) {
     datos.requiere_aprobacion_perfil = true;
     datos.perfil_aprobado = Boolean(form.perfil_aprobado);
@@ -765,6 +875,7 @@ watch(
         || String(props.tituloPerfil || '').trim()
         || '';
       form.tutor_id = props.datos.tutor_id || '';
+      form.tutor_externo_id = props.datos.tutor_externo_id || '';
       form.perfil_aprobado = Boolean(props.datos.perfil_aprobado);
     } else if (debeAprobarPerfil.value) {
       form.perfil_aprobado = false;

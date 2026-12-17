@@ -1,8 +1,8 @@
 <template>
   <ModuloTarjeta
     :numero="String(numero)"
-    titulo="Resolución de Aprobación del Resultado"
-    descripcion="Registre la Resolución del Consejo Universitario y su fecha con la que se aprueba el resultado del examen teórico. Este registro habilita el sorteo del examen de especialidad o, si ya está aprobado, la Resolución de asignación de notas."
+    titulo="Resolución HCC del resultado del examen Teórico"
+    descripcion="Registre la Resolución del Consejo Universitario y su fecha con la que se habilita la asignación de nota del examen teórico."
     icono="file-text"
     :completado="completado"
     :en-progreso="enProgreso"

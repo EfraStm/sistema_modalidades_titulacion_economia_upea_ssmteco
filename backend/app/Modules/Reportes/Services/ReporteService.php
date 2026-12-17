@@ -18,7 +18,7 @@ class ReporteService
 {
     /** Columnas estrictas del trámite que alimentan el reporte. */
     private const COLUMNAS = [
-        'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor',
+        'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor', 'id_tutor_externo',
         'estado_actual', 'observaciones', 'hitos', 'created_at', 'updated_at',
     ];
 
@@ -27,6 +27,7 @@ class ReporteService
         'modalidad:id_modalidad,nombre,descripcion,duracion_maxima_meses',
         'estudiante:id_estudiante,ci,nombres,apellidos,registro_universitario,email,telefono,promedio_global',
         'tutor:id_docente,nombre,apellidos,email,telefono,materia,ci',
+        'tutorExterno:id_tutor_externo,ci,nombre,apellidos,email,telefono,cargo',
         'estados:id_estado,id_tramite,nombre_estado,descripcion,observaciones,created_at',
         'documentos:id_documento,id_tramite,tipo_documento,nombre_archivo,created_at',
     ];
@@ -97,6 +98,7 @@ class ReporteService
             'estudiante' => $tramite->estudiante,
             'modalidad' => $tramite->modalidad,
             'tutor' => $tramite->tutor,
+            'tutorExterno' => $tramite->tutorExterno,
             'modulos' => $modulos,
             'hitos' => $tramite->hitos ?? [],
             'historial' => $tramite->estados->sortBy('created_at'),

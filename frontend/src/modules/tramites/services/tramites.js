@@ -55,4 +55,8 @@ export const tramitesService = {
     docentes() {
         return http.get('/docentes/catalogo');
     },
+    /** Lista los tutores externos no docentes para el selector de Trabajo Dirigido. */
+    tutoresExternos() {
+        return http.get('/tutores-externos/catalogo');
+    },
 };

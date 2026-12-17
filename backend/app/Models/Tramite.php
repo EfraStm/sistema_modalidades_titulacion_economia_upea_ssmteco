@@ -12,8 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * Representa un trámite de titulación presentado por un estudiante en una
  * modalidad concreta. Mantiene el estado actual (`estado_actual`), un historial
- * de estados (`estados`), los documentos adjuntos (`documentos`) y el docente
- * tutor asignado (`tutor`).
+ * de estados (`estados`), los documentos adjuntos (`documentos`), el docente
+ * tutor asignado (`tutor`) y, en Trabajo Dirigido, el tutor externo no docente
+ * (`tutorExterno`).
  */
 class Tramite extends Model
 {
@@ -23,7 +24,10 @@ class Tramite extends Model
 
     protected $table = 'tramites';
 
-    protected $fillable = ['id_estudiante', 'id_modalidad', 'id_tutor', 'estado_actual', 'observaciones', 'hitos'];
+    protected $fillable = [
+        'id_estudiante', 'id_modalidad', 'id_tutor', 'id_tutor_externo',
+        'estado_actual', 'observaciones', 'hitos',
+    ];
 
     /**
      * Atributos con conversión de tipos.
@@ -65,6 +69,18 @@ class Tramite extends Model
     public function tutor()
     {
         return $this->belongsTo(Docente::class, 'id_tutor', 'id_docente');
+    }
+
+    /**
+     * Relación inversa con el tutor externo no docente asignado al trámite
+     * (solo modalidad Trabajo Dirigido).
+     *
+     * @return BelongsTo TutorExterno `\App\Models\TutorExterno`
+     *                   del registro de tutores externos.
+     */
+    public function tutorExterno()
+    {
+        return $this->belongsTo(TutorExterno::class, 'id_tutor_externo', 'id_tutor_externo');
     }
 
     /**

@@ -41,6 +41,7 @@ class KardexService
         'estados:id_estado,id_tramite,nombre_estado,descripcion,observaciones,id_usuario_responsable,created_at',
         'estados.responsable:id_usuario,nombres,apellidos,rol',
         'tutor:id_docente,nombre,apellidos,email,telefono,materia,ci',
+        'tutorExterno:id_tutor_externo,ci,nombre,apellidos,email,telefono,cargo',
         // Historial especializado del Examen de Grado: las tarjetas del panel
         // reconstruyen los módulos completados a partir de estas filas, porque
         // tras un reintento el estado actual no refleja lo ya superado.
@@ -166,7 +167,7 @@ class KardexService
 
         $tramite = Tramite::query()
             ->select([
-                'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor',
+                'id_tramite', 'id_estudiante', 'id_modalidad', 'id_tutor', 'id_tutor_externo',
                 'estado_actual', 'observaciones', 'hitos', 'created_at', 'updated_at',
             ])
             ->with(self::DETALLE_CARGAS)
@@ -498,6 +499,7 @@ class KardexService
                 'modalidad:id_modalidad,nombre',
                 'estudiante:id_estudiante,ci,nombres,apellidos',
                 'tutor:id_docente,nombre,apellidos',
+                'tutorExterno:id_tutor_externo,ci,nombre,apellidos,cargo',
             ])
             ->select('tramites.*');
 

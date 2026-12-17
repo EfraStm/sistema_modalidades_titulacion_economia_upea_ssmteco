@@ -295,6 +295,16 @@ const nombreTutor = computed(() => {
   return t.tutor_id ? `Docente #${t.tutor_id}` : '—';
 });
 
+const nombreTutorExterno = computed(() => {
+  const te = props.tramite?.tutor_externo;
+  if (te) {
+    const nombre = `${te.nombres || te.nombre || ''} ${te.apellidos || ''}`.trim();
+    return te.cargo ? `${nombre} (${te.cargo})` : nombre;
+  }
+  const id = aprobacionTema.value.tutor_externo_id;
+  return id ? `Tutor externo #${id}` : '';
+});
+
 const resultadoDefensa = computed(() => {
   const nota = defensa.value.nota_final ?? defensa.value.resultado;
   if (nota === null || nota === undefined || nota === '') return '—';
@@ -350,6 +360,9 @@ const etapasProceso = computed(() => {
         ? `Resolución N.º ${aprobacionTema.value.numero_resolucion_tutor}`
         : null,
       nombreTutor.value,
+      config.value?.nombre === 'Trabajo Dirigido' && nombreTutorExterno.value
+        ? `Tutor externo: ${nombreTutorExterno.value}`
+        : null,
     ].filter(Boolean).join(' · ') || '—',
   });
 
@@ -513,6 +526,9 @@ const filas = computed(() => {
     ['Trámite N.º', t.id_tramite],
     ['Estado actual', formatoEstado(t.estado_actual)],
     ['Tutor asignado', t.tutor ? `${t.tutor.nombres} ${t.tutor.apellidos}` : nombreTutor.value],
+    ...(config.value?.nombre === 'Trabajo Dirigido'
+      ? [['Tutor externo', nombreTutorExterno.value || '—']]
+      : []),
     ...historial.value.map((e) => [
       `Hito: ${formatoEstado(e.nombre_estado)}`,
       `${fechaLegible(e.created_at)} ${e.observaciones ? `— ${e.observaciones}` : ''}`,

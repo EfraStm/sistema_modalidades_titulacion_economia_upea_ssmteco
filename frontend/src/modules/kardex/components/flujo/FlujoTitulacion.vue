@@ -97,6 +97,7 @@
           :editando="editandoId === m.id"
           :datos="m.datos"
           :docentes="docentes"
+          :tutores-externos="tutoresExternos"
           :cargando="guardandoId === m.id"
           :titulo-perfil="tituloPerfilTramite"
           :tramite="tramite"
@@ -246,6 +247,7 @@ import ActaReprobacionDefensa from './ActaReprobacionDefensa.vue';
 const props = defineProps({
   tramite: { type: Object, default: null },
   docentes: { type: Array, default: () => [] },
+  tutoresExternos: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['guardado', 'consultar-coincidencia']);

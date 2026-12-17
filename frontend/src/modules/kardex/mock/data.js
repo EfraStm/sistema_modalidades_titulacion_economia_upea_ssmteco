@@ -116,6 +116,13 @@ export const DOCENTES_MOCK = [
   { id_docente: 3, nombre: 'Elena', nombres: 'Elena', apellidos: 'Aguilar Rojas', email: 'elena.aguilar@upea.edu.bo', materia: null, ci: '3456789' },
 ];
 
+// Tutores externos no docentes (catálogo para Trabajo Dirigido, forma de
+// GET /api/tutores-externos/catalogo).
+export const TUTORES_EXTERNOS_MOCK = [
+  { id_tutor_externo: 1, nombre: 'Marcos', nombres: 'Marcos', apellidos: 'Fernández Loza', email: 'marcos.fernandez@empresa.bo', cargo: 'Gerente de Producción', ci: '4567890' },
+  { id_tutor_externo: 2, nombre: 'Lucía', nombres: 'Lucía', apellidos: 'Mendoza Quispe', email: 'lucia.mendoza@empresa.bo', cargo: 'Asesora Contable', ci: '5678901' },
+];
+
 // Postulantes de prueba con sus trámites (los que tengan `tramite`).
 export const POSTULANTES_MOCK = [
   {
@@ -828,6 +835,15 @@ export function aplicarModuloMock(tramite, moduloId, datos) {
     if (tutor) {
       t.id_tutor = tutor.id_docente;
       t.tutor = { ...tutor };
+    }
+    if (t.modalidad?.nombre === 'Trabajo Dirigido' && datos.tutor_externo_id) {
+      const tutorExterno = TUTORES_EXTERNOS_MOCK.find(
+        (te) => te.id_tutor_externo === Number(datos.tutor_externo_id),
+      );
+      if (tutorExterno) {
+        t.id_tutor_externo = tutorExterno.id_tutor_externo;
+        t.tutor_externo = { ...tutorExterno };
+      }
     }
   }
   t.estados = [

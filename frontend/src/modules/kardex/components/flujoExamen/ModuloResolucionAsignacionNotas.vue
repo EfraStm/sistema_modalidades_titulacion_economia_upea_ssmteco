@@ -1,8 +1,8 @@
 <template>
   <ModuloTarjeta
     :numero="String(numero)"
-    titulo="Resolución de Asignación de Notas"
-    descripcion="Registre la Resolución del Consejo Universitario y su fecha con la que se habilita la asignación de notas de ambos exámenes."
+    titulo="Resolución HCC del resultado del examen de Especialidad"
+    descripcion="Registre la Resolución del Consejo Universitario y su fecha con la que se habilita la asignación de nota del examen de especialidad"
     icono="file-text"
     :completado="completado"
     :en-progreso="enProgreso"
