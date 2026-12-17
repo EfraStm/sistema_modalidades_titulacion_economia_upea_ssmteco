@@ -394,9 +394,22 @@ watch(perfilEstudiante, (p) => { sinPerfil.value = !p; }, { immediate: true });
 
 /** Formatea una fecha (YYYY-MM-DD) en formato largo en español. */
 function formatoFechaLarga(iso) {
-    if (!iso) return '—';
-    return new Date(iso + 'T00:00:00').toLocaleDateString('es-BO', {
-        day: 'numeric', month: 'long', year: 'numeric',
-    });
+  if (!iso) return '—';
+
+  // Extrae YYYY-MM-DD sin importar si viene con hora, microsegundos o zona horaria
+  const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return '—';
+
+  const [, year, month, day] = match;
+  return new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString('es-BO', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
+
+
+
+
+
 </script>

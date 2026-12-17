@@ -80,7 +80,7 @@ const ETIQUETAS_PASO = {
   sorteo_teorico: 'Examen teórico',
   resolucion_resultado_teorico: 'Resolución HCC  del resultado del exámen teórico',
   sorteo_especialidad: 'Examen de especialidad',
-  resolucion_asignacion_notas: '',
+  resolucion_asignacion_notas: 'Resolución HCC del resultado del exámen de especialidad',
   asignacion_notas: 'Calificación final',
   reporte: 'Reporte y titulación',
 
@@ -437,7 +437,7 @@ const ACCIONES_EXAMEN = {
   sorteo_teorico: 'Sorteo del examen teórico',
   resolucion_resultado_teorico: 'Resolución de aprobación del teórico',
   sorteo_especialidad: 'Sorteo del examen de especialidad',
-  resolucion_asignacion_notas: 'Resolución de asignación de notas',
+  resolucion_asignacion_notas: 'Resolución HCC del resultado del exámen de especialidad',
   asignacion_notas: 'Asignación de notas y resultado final',
   reporte: 'Reporte final de titulación',
 };

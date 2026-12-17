@@ -369,10 +369,16 @@ function pasoExamen(tramite, estado) {
   if (indice < 0 || !modulos[indice]) return null;
 
   const modulo = modulos[indice];
+  const siguienteModulo = modulos[indice + 1];
+  const nombreModulo = (m) => (
+    m?.id === 'resolucion_asignacion_notas'
+      ? 'Resolución HCC del resultado del exámen de especialidad'
+      : m?.label
+  );
   return {
-    actual: modulo.label,
+    actual: nombreModulo(modulo),
     detalle: DESCRIPCIONES_EXAMEN[modulo.id] || 'Este paso está en curso.',
-    siguiente: { accion: ACCION_KARDEX, texto: modulos[indice + 1]?.label || 'Ninguno. Tu trámite está concluido.' },
+    siguiente: { accion: ACCION_KARDEX, texto: nombreModulo(siguienteModulo) || 'Ninguno. Tu trámite está concluido.' },
     paso: `Paso ${indice + 1} de ${modulos.length}`,
   };
 }

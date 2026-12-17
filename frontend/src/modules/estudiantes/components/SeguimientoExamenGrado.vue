@@ -242,6 +242,9 @@ const modulos = computed(() =>
       const badge = estadoModulo(m);
       return {
         ...m,
+        label: m.id === 'resolucion_asignacion_notas'
+          ? 'Resolución HCC del resultado del exámen de especialidad'
+          : m.label,
         badge,
         datos: datosModulo(m),
         ring: badge.ring,
