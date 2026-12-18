@@ -440,7 +440,7 @@
       </div>
 
       <div class="sm:col-span-2 flex justify-end pt-1">
-        <button type="button" class="btn-ghost text-sm px-4 py-2.5" :disabled="cargando" @click="guardar('designacion')">
+        <button type="button" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando" @click="guardar('designacion')">
           <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
           <AppIcon v-else name="check" :size="16" />
           <span>Guardar cambios de la designación</span>

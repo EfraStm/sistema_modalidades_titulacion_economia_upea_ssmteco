@@ -330,6 +330,19 @@
             <label class="label" for="defensa-fecha">Fecha de Defensa</label>
             <input id="defensa-fecha" v-model="form.fecha_defensa" type="date" class="input" :max="hoyISO" />
           </div>
+          <div class="flex justify-end">
+            <button
+              type="button"
+              class="btn-primary text-sm px-4 py-2.5"
+              :disabled="cargando || (!form.fecha_defensa && !props.datos?.fecha_defensa)"
+              title="Guarda la fecha de defensa y mantiene el módulo abierto para registrar la nota final"
+              @click="guardarFechaDefensa"
+            >
+              <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
+              <AppIcon v-else name="calendar" :size="16" />
+              Guardar fecha de defensa
+            </button>
+          </div>
           <div class="min-w-0">
             <label class="label" for="defensa-nota">Nota Final de Defensa</label>
             <input
@@ -385,21 +398,10 @@
           v-if="!hayReprobada && form.nota_final !== '' && form.nota_final !== null"
           class="text-sm text-emerald-200 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3"
         >
-          Al guardar y finalizar, el proceso de titulación del postulante quedará concluido.
+          Al guardar y finalizar, el proceso de seguimiento de la modalidad quedará concluido.
         </p>
 
         <div class="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            class="btn-ghost text-sm px-4 py-2.5"
-            :disabled="cargando || (!form.fecha_defensa && !props.datos?.fecha_defensa)"
-            title="Guarda la fecha de defensa y mantiene el módulo abierto para registrar la nota final"
-            @click="guardarFechaDefensa"
-          >
-            <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
-            <AppIcon v-else name="calendar" :size="16" />
-            Guardar fecha de defensa
-          </button>
           <button type="submit" class="btn-primary text-sm px-4 py-2.5" :disabled="cargando || (hayReprobada && !confirmoReprobado)">
             <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
             <AppIcon v-else name="check" :size="16" />

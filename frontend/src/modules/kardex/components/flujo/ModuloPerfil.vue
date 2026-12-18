@@ -304,7 +304,7 @@
         >
           <AppIcon v-if="cargando" name="loader" :size="16" class="animate-spin" />
           <AppIcon v-else name="send" :size="16" />
-          Remitir al HCC
+          Remitir al HCC y Continuar 
         </button>
       </div>
     </form>

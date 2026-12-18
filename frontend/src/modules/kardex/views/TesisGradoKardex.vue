@@ -90,7 +90,7 @@
             <p class="text-sm text-white font-semibold min-w-0 flex-1">{{ tituloRegistrado }}</p>
             <button class="btn-primary text-sm px-4 py-2.5 shrink-0 justify-center" @click="verificarTituloRegistrado">
               <AppIcon name="shield" :size="16" />
-              Verificar unicidad
+              Verificar Título
             </button>
           </div>
         </div>
